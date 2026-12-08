@@ -65,17 +65,16 @@ export async function resolveChat(db, token = telegramToken()) {
       if (saved) return { chatId: saved, fresh: false };
     } catch { /* fall through */ }
   }
-  const code = (process.env.TELEGRAM_PAIR_CODE || '').trim().toUpperCase();
+  // compare letters/digits only, so "arf–ngj4sn", "`ARF-NGJ4SN`" or "ARF NGJ4SN" all match
+  const norm = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const code = norm(process.env.TELEGRAM_PAIR_CODE);
   if (code.length < 6) return null;
-  const updates = await tg(token, 'getUpdates', { allowed_updates: ['message'], limit: 100 });
-  const hit = [...(updates || [])].reverse().find((u) => {
-    const m = u.message;
-    if (!m || m.chat?.type !== 'private') return false;
-    const text = String(m.text || '').replace(/^\/start\s*/i, '').trim().toUpperCase();
-    return text === code;
-  });
+  const updates = await tg(token, 'getUpdates', { limit: 100 });
+  const privateMsgs = (updates || []).map((u) => u.message || u.edited_message).filter((m) => m && m.chat?.type === 'private');
+  resolveChat.lastSeen = privateMsgs.length;
+  const hit = [...privateMsgs].reverse().find((m) => norm(m.text).includes(code));
   if (!hit) return null;
-  const chatId = String(hit.message.chat.id);
+  const chatId = String(hit.chat.id);
   if (db) {
     try { await writeSetting(db, KEY, chatId); } catch { /* still usable this time */ }
   }

@@ -20,7 +20,13 @@ export default async function handler(req, res) {
   try {
     const chat = await resolveChat(supabaseConfig(), token);
     if (!chat) {
-      return res.status(200).send(JSON.stringify({ ok: false, status: 'waiting_for_code', bot: `@${bot}`, next: `Open https://t.me/${bot} and send the pairing code, then reload this page.` }));
+      return res.status(200).send(JSON.stringify({
+        ok: false,
+        status: 'waiting_for_code',
+        bot: `@${bot}`,
+        messages_seen: resolveChat.lastSeen ?? 0,
+        next: `Open https://t.me/${bot} and send the pairing code as a message, then reload this page.`,
+      }));
     }
     if (chat.fresh) {
       await tg(token, 'sendMessage', { chat_id: chat.chatId, text: '✅ Arfinity Studio lead alerts are connected. New WhatsApp leads from arfinity.studio/brief will appear here.' });
