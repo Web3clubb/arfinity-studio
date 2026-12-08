@@ -73,8 +73,10 @@ async function boot() {
   gsap.to(bootEl, { autoAlpha: 0, duration: 0.5, delay: 0.15, onComplete: () => bootEl.remove() });
   track('page_view');
   intro.play();
-  // #brief deep-link (e.g. for retargeting ads) jumps straight into the quiz
-  if (location.hash === '#brief') intro.skip();
+  // #brief deep-link (e.g. for retargeting ads) and returning visitors jump straight into the quiz
+  let seen = false;
+  try { seen = localStorage.getItem('arf_seen') === '1'; localStorage.setItem('arf_seen', '1'); } catch (e) { /* private mode */ }
+  if (location.hash === '#brief' || (seen && !/[?&]intro\b/.test(location.search))) intro.skip();
 
   if (/[?&]debug\b/.test(location.search)) {
     window.__arf = { engine, intro, funnel, setStage, gsap };

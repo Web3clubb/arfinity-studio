@@ -335,7 +335,7 @@ body:not([data-stage='intro']) #sound .s-label { display: none; }
 
 .r-cta {
   position: sticky; bottom: 0; z-index: 2; padding: clamp(14px, 2.6vh, 24px) 0 calc(clamp(12px, 2.4vh, 22px) + env(safe-area-inset-bottom));
-  background: linear-gradient(0deg, rgba(9, 9, 10, 0.98) 78%, rgba(9, 9, 10, 0));
+  background: linear-gradient(180deg, rgba(9, 9, 10, 0) 0, #09090a 26px, #09090a 100%);
 }
 .btn--wa {
   position: relative; width: 100%; gap: 14px; padding: 19px 22px; border-radius: 16px;
