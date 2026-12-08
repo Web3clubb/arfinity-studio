@@ -126,4 +126,4 @@ Words live in `funnel/src/locales/{en,tr,fa}.js`. The old homepage is in `legacy
 | Resend (backup email alerts) | Free | 3,000 emails / month, 100 / day, 1 domain |
 | Meta Pixel + Conversions API | Free | none (ad spend is separate) |
 
-No card is attached to any of these for this project; on a free plan, hitting a limit pauses the service instead of billing.
+On a free plan with no payment card added, hitting a limit pauses or blocks the service instead of billing. Do not add a card or upgrade unless you decide to pay.
