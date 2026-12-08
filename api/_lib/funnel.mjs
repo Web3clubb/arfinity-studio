@@ -44,6 +44,7 @@ export function parseFunnelEvent(body) {
       goal: pickId('goal', a.goal),
       volume: pickId('volume', a.volume),
       name: cleanLine(a.name, 60) || null,
+      brand: cleanLine(a.brand, 80) || null,
     },
     utm,
     page,
@@ -76,6 +77,7 @@ export async function insertFunnelLead(config, ev) {
     body: {
       visitor_id: ev.visitorId,
       name: ev.answers.name,
+      brand: ev.answers.brand,
       business: ev.answers.business,
       needs: ev.answers.needs,
       goal: ev.answers.goal,
@@ -121,12 +123,13 @@ const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').
 
 export function renderFunnelEmail(ev, { id } = {}) {
   const L = LABELS;
-  const who = ev.answers.name || 'A visitor';
+  const who = [ev.answers.name, ev.answers.brand].filter(Boolean).join(' · ') || 'A visitor';
   const pkg = L.package[ev.pkg] || '—';
   const ad = [ev.utm.utm_campaign, ev.utm.utm_content].filter(Boolean).join(' / ');
   const source = [ev.utm.utm_source, ev.utm.utm_medium].filter(Boolean).join(' / ') || (ev.utm.fbclid ? 'facebook (fbclid)' : 'direct / organic');
   const rows = [
     ['Name', ev.answers.name || '— (skipped)'],
+    ['Business name / Instagram', ev.answers.brand || '—'],
     ['Package they chose', pkg],
     ['Business', L.business[ev.answers.business] || '—'],
     ['Needs', ev.answers.needs.map((n) => L.needs[n]).join(', ') || '—'],

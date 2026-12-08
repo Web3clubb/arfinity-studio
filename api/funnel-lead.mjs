@@ -1,11 +1,13 @@
 // Vercel Serverless Function: POST /api/funnel-lead
 // Called by the /brief funnel:
 //   quiz_complete  → stores the brief in Supabase funnel_leads, returns { ok, id }
-//   whatsapp_click → marks the brief as "opened WhatsApp" and emails you a summary
-//                    with reply hints (RESEND_API_KEY + ADMIN_NOTIFICATION_EMAIL).
+//   whatsapp_click → marks the brief as "opened WhatsApp" and sends you the summary
+//                    with reply hints on Telegram (see api/_lib/telegram.mjs) and by email
+//                    (RESEND_API_KEY + ADMIN_NOTIFICATION_EMAIL).
 // Storage or email being down never breaks the funnel: it always answers 200 for valid events.
 import { clientKey, rateLimited } from '../netlify/lib/leads.mjs';
 import { insertFunnelLead, parseFunnelEvent, patchFunnelLead, sendFunnelEmail, supabaseConfig } from './_lib/funnel.mjs';
+import { sendTelegramLead } from './_lib/telegram.mjs';
 
 const MAX_BODY_BYTES = 8_000;
 
@@ -55,11 +57,13 @@ export default async function handler(req, res) {
       console.error('[funnel-lead] click update failed', { status: err?.status });
     }
   }
-  const notice = await sendFunnelEmail(ev, { id });
-  if (!notice.sent) console.warn('[funnel-lead] email not sent', { reason: notice.error });
+  const [tgNote, mailNote] = await Promise.all([sendTelegramLead(db, ev, { id }), sendFunnelEmail(ev, { id })]);
+  const sent = tgNote.sent || mailNote.sent;
+  const errors = [tgNote, mailNote].filter((n) => !n.sent).map((n) => n.error).join(', ');
+  if (errors) console.warn('[funnel-lead] notification issues', { errors });
   if (db && id) {
     try {
-      await patchFunnelLead(db, id, notice.sent ? { notified_at: new Date().toISOString(), notification_error: null } : { notification_error: notice.error });
+      await patchFunnelLead(db, id, sent ? { notified_at: new Date().toISOString(), notification_error: errors || null } : { notification_error: errors });
     } catch { /* bookkeeping only */ }
   }
   return send(res, 200, { ok: true, id });

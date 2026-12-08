@@ -95,9 +95,10 @@ export const CONFIG = {
       id: 'name',
       type: 'text',
       kicker: 'Last step',
-      title: 'What should we call you?',
-      hint: 'Optional — it goes in your WhatsApp message so we can say hi properly.',
+      title: 'Who are we talking to?',
+      hint: 'Both optional — they go in your WhatsApp message so we can look you up and reply with real ideas.',
       placeholder: 'Your first name',
+      placeholder2: 'Business name or @instagram',
     },
   ],
 

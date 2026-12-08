@@ -48,7 +48,7 @@ export function createFunnel({ engine, audio, config, track, setStage, flash }) 
   progEl.innerHTML = steps.map(() => '<i><b></b></i>').join('');
   const segs = [...progEl.children];
 
-  const answers = { business: null, needs: [], goal: null, volume: null, name: '' };
+  const answers = { business: null, needs: [], goal: null, volume: null, name: '', brand: '' };
   let step = 0;
   let busy = false;
   let autoT = 0;
@@ -117,6 +117,11 @@ export function createFunnel({ engine, audio, config, track, setStage, flash }) 
         <input id="qName" type="text" maxlength="40" autocomplete="given-name" placeholder="${esc(s.placeholder || '')}" value="${esc(answers.name)}">
         <span class="q-field-line"></span>
       </label>
+      <label class="q-field q-field--sm">
+        <span class="sr">Business name or Instagram</span>
+        <input id="qBrand" type="text" maxlength="60" autocomplete="organization" placeholder="${esc(s.placeholder2 || '')}" value="${esc(answers.brand)}">
+        <span class="q-field-line"></span>
+      </label>
       <button type="button" class="link q-skip" id="qSkipName">Skip — show my package ${ARROW}</button>`;
   }
 
@@ -148,8 +153,13 @@ export function createFunnel({ engine, audio, config, track, setStage, flash }) 
     const input = el.querySelector('#qName');
     if (input) {
       input.addEventListener('input', () => { answers.name = input.value; });
-      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); next(); } });
-      el.querySelector('#qSkipName').addEventListener('click', () => { answers.name = ''; next(); });
+      const brandIn = el.querySelector('#qBrand');
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (brandIn && !brandIn.value) brandIn.focus(); else next(); } });
+      if (brandIn) {
+        brandIn.addEventListener('input', () => { answers.brand = brandIn.value; });
+        brandIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); next(); } });
+      }
+      el.querySelector('#qSkipName').addEventListener('click', () => { answers.name = ''; answers.brand = ''; next(); });
       if (matchMedia('(pointer: fine)').matches) setTimeout(() => input.focus({ preventScroll: true }), 450);
     }
     updateNext();
@@ -207,7 +217,10 @@ export function createFunnel({ engine, audio, config, track, setStage, flash }) 
     const s = q();
     if (s.type === 'multi' && !answers[s.id].length) return;
     if (s.type === 'single' && !answers[s.id]) return;
-    if (s.type === 'text') answers.name = answers.name.replace(/[^\p{L}\p{M}\s'.-]/gu, '').trim().slice(0, 40);
+    if (s.type === 'text') {
+      answers.name = answers.name.replace(/[^\p{L}\p{M}\s'.-]/gu, '').trim().slice(0, 40);
+      answers.brand = answers.brand.replace(/[^\p{L}\p{M}\p{N}\s@&'._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    }
     track('quiz_step', { step: step + 1, question: s.id });
     if (step < steps.length - 1) {
       step++;
@@ -287,7 +300,8 @@ export function createFunnel({ engine, audio, config, track, setStage, flash }) 
   // ── result ──
   function buildMessage(pk) {
     const needs = answers.needs.map((n) => label('needs', n)).join(', ');
-    const hi = `Hi ${config.brand}! 👋${answers.name ? ` I'm ${answers.name}.` : ''}`;
+    const who = answers.name ? `I'm ${answers.name}${answers.brand ? ` from ${answers.brand}` : ''}` : answers.brand ? `This is ${answers.brand}` : '';
+    const hi = `Hi ${config.brand}! 👋${who ? ` ${who}.` : ''}`;
     return [
       hi,
       `I just finished your brief and I'm interested in the *${pk.name}* package.`,
@@ -396,7 +410,8 @@ export function createFunnel({ engine, audio, config, track, setStage, flash }) 
   }
 
   function restart() {
-    Object.assign(answers, { business: null, needs: [], goal: null, volume: null, name: '' });
+    Object.assign(answers, { business: null, needs: [], goal: null, volume: null, name: '', brand: '' });
+    leadId = '';
     step = 0;
     audio.setEnergy(0.6);
     start(true);
@@ -416,6 +431,7 @@ export function createFunnel({ engine, audio, config, track, setStage, flash }) 
         goal: answers.goal || '',
         volume: answers.volume || '',
         name: answers.name || '',
+        brand: answers.brand || '',
       },
       attribution: attribution(),
       page: location.href,
@@ -440,6 +456,7 @@ export function createFunnel({ engine, audio, config, track, setStage, flash }) 
         event,
         package: pkgId || '',
         name: answers.name || '',
+        brand: answers.brand || '',
         business: label('business', answers.business),
         needs: answers.needs.map((n) => label('needs', n)).join(', '),
         goal: label('goal', answers.goal),

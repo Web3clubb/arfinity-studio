@@ -9,6 +9,7 @@ create table if not exists public.funnel_leads (
   visitor_id           text check (visitor_id is null or char_length(visitor_id) <= 64),
 
   name                 text check (name is null or char_length(name) <= 60),
+  brand                text check (brand is null or char_length(brand) <= 80),  -- business name or @instagram (optional)
   business             text check (business is null or business in ('local','ecom','creator','b2b','other')),
   needs                text[] not null default '{}',
   goal                 text check (goal is null or goal in ('leads','sales','audience','authority')),
@@ -42,3 +43,12 @@ alter table public.funnel_leads enable row level security;
 revoke all on public.funnel_leads from anon, authenticated;
 
 comment on table public.funnel_leads is 'Briefs from the /brief funnel. whatsapp_clicked_at set = they opened WhatsApp to order.';
+
+-- Small key/value store for server-side settings (e.g. the paired Telegram chat id).
+create table if not exists public.funnel_settings (
+  key         text primary key check (char_length(key) <= 64),
+  value       text not null check (char_length(value) <= 200),
+  updated_at  timestamptz not null default now()
+);
+alter table public.funnel_settings enable row level security;
+revoke all on public.funnel_settings from anon, authenticated;

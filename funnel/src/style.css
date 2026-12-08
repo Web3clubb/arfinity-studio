@@ -270,6 +270,8 @@ body:not([data-stage='intro']) #sound .s-label { display: none; }
 .q-field input::placeholder { color: rgba(241, 236, 226, 0.22); }
 .q-field-line { position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; background: var(--orange); transform: scaleX(0); transform-origin: left; transition: transform 0.5s var(--ease); }
 .q-field input:focus + .q-field-line { transform: scaleX(1); }
+.q-field--sm { margin-top: 18px; }
+.q-field--sm input { font-size: clamp(20px, 2.4vw, 28px); padding: 6px 0 10px; font-weight: 500; }
 .q-skip { margin-top: 22px; }
 
 .q-foot { display: flex; align-items: center; gap: 16px; min-height: 52px; }

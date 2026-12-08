@@ -126,3 +126,79 @@ test('capi: unconfigured returns 204, configured relays to Graph API', async () 
   await capi({ method: 'POST', headers: { 'user-agent': 'x' }, body: { event_name: 'Lead', event_id: 'e1', event_source_url: 'https://arfinity.studio/brief' } }, res);
   assert.match(hit, /graph\.facebook\.com\/v\d+\.0\/123\/events/);
 });
+
+import { renderTelegram } from '../api/_lib/telegram.mjs';
+import tgSetup from '../api/telegram-setup.mjs';
+const TOKEN = '123456789:AAEexampleexampleexampleexample_ab';
+
+test('telegram: pairs the chat that sent the code, saves it, and alerts on WhatsApp click', async () => {
+  process.env.TELEGRAM_BOT_TOKEN = TOKEN;
+  process.env.TELEGRAM_PAIR_CODE = 'ARF-TEST42';
+  const calls = [];
+  let saved = null;
+  globalThis.fetch = async (url, opts = {}) => {
+    const u = String(url);
+    calls.push([u, opts]);
+    if (u.includes('/funnel_settings')) {
+      if (opts.method === 'POST') { saved = JSON.parse(opts.body); return new Response('', { status: 201 }); }
+      return new Response(saved ? JSON.stringify([{ value: saved.value }]) : '[]', { status: 200 });
+    }
+    if (u.endsWith('/getUpdates')) {
+      return Response.json({ ok: true, result: [
+        { update_id: 1, message: { chat: { id: 111, type: 'private' }, text: 'hello' } },
+        { update_id: 2, message: { chat: { id: 222, type: 'private' }, text: '/start arf-test42' } },
+      ] });
+    }
+    if (u.endsWith('/sendMessage')) return Response.json({ ok: true, result: {} });
+    if (u.includes('resend')) return new Response('{}', { status: 200 });
+    return new Response('', { status: 204 });
+  };
+  const res = fakeRes();
+  await handler(req(payload('whatsapp_click', { lead_id: LEAD, answers: { ...payload('x').answers, brand: '@maisonnoor' } })), res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(saved.value, '222');
+  const msg = calls.find(([u]) => u.endsWith('/sendMessage'));
+  const body = JSON.parse(msg[1].body);
+  assert.equal(body.chat_id, '222');
+  assert.match(body.text, /instagram\.com\/maisonnoor/);
+  assert.match(body.text, /How to answer/);
+  // second lead uses the saved chat, no getUpdates
+  const before = calls.filter(([u]) => u.endsWith('/getUpdates')).length;
+  await handler(req(payload('whatsapp_click', { lead_id: LEAD })), fakeRes());
+  assert.equal(calls.filter(([u]) => u.endsWith('/getUpdates')).length, before);
+});
+
+test('telegram: not configured never breaks the lead', async () => {
+  delete process.env.TELEGRAM_BOT_TOKEN;
+  globalThis.fetch = async () => new Response('{}', { status: 200 });
+  const res = fakeRes();
+  await handler(req(payload('whatsapp_click', { lead_id: LEAD })), res);
+  assert.equal(res.statusCode, 200);
+});
+
+test('telegram: message escapes HTML', () => {
+  const ev = parseFunnelEvent(payload('whatsapp_click', { answers: { name: '<script>', brand: 'A&B' } }));
+  const t = renderTelegram(ev);
+  assert.ok(!t.includes('<script>'));
+  assert.match(t, /A&amp;B/);
+});
+
+test('telegram-setup: reports missing token, then waiting for code', async () => {
+  delete process.env.TELEGRAM_BOT_TOKEN;
+  let res = fakeRes();
+  await tgSetup({ method: 'GET', headers: { 'x-forwarded-for': '10.9.9.1' } }, res);
+  assert.equal(JSON.parse(res.body).status, 'missing_token');
+  process.env.TELEGRAM_BOT_TOKEN = TOKEN;
+  process.env.TELEGRAM_PAIR_CODE = 'ARF-TEST42';
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    if (u.endsWith('/getMe')) return Response.json({ ok: true, result: { username: 'arfinity_leads_bot' } });
+    if (u.endsWith('/getUpdates')) return Response.json({ ok: true, result: [] });
+    return new Response('[]', { status: 200 });
+  };
+  res = fakeRes();
+  await tgSetup({ method: 'GET', headers: { 'x-forwarded-for': '10.9.9.2' } }, res);
+  const j = JSON.parse(res.body);
+  assert.equal(j.status, 'waiting_for_code');
+  assert.equal(j.bot, '@arfinity_leads_bot');
+});
