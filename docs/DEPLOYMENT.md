@@ -83,3 +83,22 @@ Without Supabase variables, the form shows a clear "not configured" message on l
 - Rate limiting is best effort. Serverless instances do not share memory, so the main protections are the hidden honeypot field, the minimum fill time, and a 10-minute duplicate check against the database.
 - Duplicate protection: the same email and brand within 10 minutes returns success without a second insert.
 - The browser never talks to Supabase directly. The public site cannot read leads.
+
+## /brief funnel (intro → quiz → WhatsApp)
+
+Source lives in `funnel/` (Vite). Rebuild after editing it:
+
+    cd funnel && npm ci && npm run build && cp dist/index.html ../brief.html
+
+Production environment variables it uses (in addition to the ones above):
+
+| Variable | What it does |
+| --- | --- |
+| `META_PIXEL_ID` | Meta Pixel / dataset (`1802309854201505`), used by `api/capi.js` |
+| `META_CAPI_TOKEN` | Conversions API token from Events Manager → Settings → Conversions API |
+| `META_TEST_EVENT_CODE` | Optional, only while testing in Events Manager → Test events |
+| `TELEGRAM_BOT_TOKEN` | Lead alerts bot (@BotFather) |
+| `TELEGRAM_PAIR_CODE` | Code you send the bot once to pair your chat; then check `/api/telegram-setup` |
+
+Briefs are stored in Supabase `funnel_leads` (status column: new → chatting → quoted → won / lost).
+Every WhatsApp tap sends a Telegram alert and an email (Resend) with reply hints.
