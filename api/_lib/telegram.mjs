@@ -101,6 +101,7 @@ export function renderTelegram(ev, { id } = {}) {
     `🟢 <b>New WhatsApp lead — ${esc(pkg)}</b>`,
     '',
     `👤 ${who}`,
+    `🗣 ${esc(LABELS.lang[ev.lang] || '🇬🇧 English')}`,
     `🏷 ${esc(LABELS.business[a.business] || '—')}`,
     `🎬 ${esc(a.needs.map((n) => LABELS.needs[n]).join(', ') || '—')}`,
     `🎯 ${esc(LABELS.goal[a.goal] || '—')}`,

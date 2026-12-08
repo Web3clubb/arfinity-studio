@@ -1,0 +1,57 @@
+/* Fonts for the Persian build (self-hosted, inlined). Imported via the '@fonts' alias in vite.config.js. */
+/* Vazirmatn for all Persian text; Bricolage stays for the Latin wordmark and package names. */
+@font-face {
+  font-family: 'Vazirmatn Variable';
+  src: url('../../node_modules/@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'Vazirmatn Variable';
+  src: url('../../node_modules/@fontsource-variable/vazirmatn/files/vazirmatn-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Bricolage Grotesque Variable';
+  src: url('../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2') format('woff2-variations');
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  font-display: swap;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  src: url('../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+html[lang='fa'] {
+  --f-display: 'Vazirmatn Variable', Tahoma, sans-serif;
+  --f-body: 'Vazirmatn Variable', Tahoma, sans-serif;
+  --f-mono: 'Vazirmatn Variable', Tahoma, sans-serif;
+  --f-latin: 'Bricolage Grotesque Variable', 'Vazirmatn Variable', sans-serif;
+}
+/* Persian letters are joined: any letter-spacing breaks them apart. */
+html[lang='fa'] body * { letter-spacing: 0 !important; }
+html[lang='fa'] body { line-height: 1.7; }
+html[lang='fa'] .brand, html[lang='fa'] .lockup h1, html[lang='fa'] .r-name, html[lang='fa'] .r-tab { font-family: var(--f-latin); }
+html[lang='fa'] .brand, html[lang='fa'] .brand * { letter-spacing: 0.14em !important; }
+html[lang='fa'] .hud-tc, html[lang='fa'] .q-count { font-family: 'JetBrains Mono Variable', 'Vazirmatn Variable', monospace; }
+html[lang='fa'] .cap-line { font-weight: 800; line-height: 1.32; max-width: 16ch; }
+html[lang='fa'] .w { padding: 0.12em 0.04em 0.34em; margin: -0.12em -0.04em -0.34em; }
+html[lang='fa'] .q-title { font-weight: 800; line-height: 1.32; max-width: 18ch; font-size: clamp(30px, min(4.2vw, 6.6vh), 56px); }
+html[lang='fa'] .kicker, html[lang='fa'] .cap-kicker { font-size: 13px; font-weight: 600; }
+html[lang='fa'] .chip { font-size: 12.5px; font-weight: 500; }
+html[lang='fa'] .ch span, html[lang='fa'] .cap-chips span, html[lang='fa'] .q-keys, html[lang='fa'] .r-chips li.r-chips-k,
+html[lang='fa'] .r-brief dt, html[lang='fa'] .r-grid h4 { font-size: 12px; }
+html[lang='fa'] .lk-tag { font-size: clamp(12px, 1.3vw, 15px); font-weight: 500; }
+html[lang='fa'] .opt-t b { line-height: 1.5; }
+html[lang='fa'] .opt-t small { line-height: 1.6; }
+html[lang='fa'] .r-lead { line-height: 1.6; }
+html[lang='fa'] .q-field input { font-weight: 700; line-height: 1.5; }
+html[lang='fa'] .r-tab em { font-family: var(--f-body); font-size: 10.5px; }

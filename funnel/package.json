@@ -6,8 +6,10 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "build": "VITE_LANG=en vite build && VITE_LANG=tr vite build && VITE_LANG=fa vite build",
+    "preview": "vite preview",
+    "dev:tr": "VITE_LANG=tr vite",
+    "dev:fa": "VITE_LANG=fa vite"
   },
   "keywords": [],
   "author": "",
@@ -21,6 +23,7 @@
     "@fontsource-variable/bricolage-grotesque": "^5.3.1",
     "@fontsource-variable/instrument-sans": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/vazirmatn": "^5.3.1",
     "vite": "^8.4.2",
     "vite-plugin-singlefile": "^2.3.4"
   }

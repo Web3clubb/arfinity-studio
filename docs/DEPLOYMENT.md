@@ -88,7 +88,8 @@ Without Supabase variables, the form shows a clear "not configured" message on l
 
 Source lives in `funnel/` (Vite). Rebuild after editing it:
 
-    cd funnel && npm ci && npm run build && cp dist/index.html ../brief.html
+    cd funnel && npm ci && npm run build
+    for l in en tr fa; do cp dist/$l/index.html ../brief/$l.html; done
 
 Production environment variables it uses (in addition to the ones above):
 
@@ -102,3 +103,15 @@ Production environment variables it uses (in addition to the ones above):
 
 Briefs are stored in Supabase `funnel_leads` (status column: new → chatting → quoted → won / lost).
 Every WhatsApp tap sends a Telegram alert and an email (Resend) with reply hints.
+
+## Languages (English, Turkish, Persian)
+
+The funnel is the only page online. `/` and `/brief` are sent to `/brief/en`, `/brief/tr` or `/brief/fa`
+by `middleware.js`: `?lang=` first, then the visitor's own choice (cookie `arf_lang`, set by the
+EN / TR / فا switch), then their browser language, then their IP country (Turkey → tr, Iran /
+Afghanistan / Tajikistan → fa), else English. UTMs and fbclid are kept. `index.html` and `brief.html`
+are a browser-side fallback doing the same. Check what a visitor gets: `/?__lang_debug`.
+
+For ads, link straight to the language: `https://www.arfinity.studio/brief/tr?utm_source=facebook&...`.
+Every lead row has `lang`, and the Telegram/email alert says which language to reply in.
+Words live in `funnel/src/locales/{en,tr,fa}.js`. The old homepage is in `legacy/` (not deployed).

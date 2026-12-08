@@ -1,23 +1,34 @@
 // The autoplaying intro "film": ~19s of real-time 3D + kinetic type, then hands off to the quiz.
 import gsap from 'gsap';
+import { L, RTL } from './i18n.js';
 
 const DUR = 18.9;
+// Timings are shared by every language; the words come from the locale file (L.intro).
 const CHAPTERS = [
-  { label: 'Hook', from: 0, to: 4.0 },
-  { label: 'Engine', from: 4.0, to: 7.2 },
-  { label: 'Formats', from: 7.2, to: 15.1 },
-  { label: 'Go', from: 15.1, to: DUR },
-];
+  { from: 0, to: 4.0 },
+  { from: 4.0, to: 7.2 },
+  { from: 7.2, to: 15.1 },
+  { from: 15.1, to: DUR },
+].map((c, i) => ({ ...c, label: L.intro.chapters[i] }));
 
 const CAPS = [
-  { pos: 'center', at: 0.35, dur: 1.95, kicker: 'The truth', line: "More posts won't fix it." },
-  { pos: 'center', at: 2.35, dur: 1.6, line: 'You need an *engine.*' },
-  { pos: 'left', at: 7.3, dur: 2.5, kicker: '01 — Short-form', line: 'Reels, TikToks & Shorts that *stop the scroll.*', chips: ['Instagram', 'TikTok', 'YouTube Shorts', 'Facebook', 'LinkedIn'] },
-  { pos: 'left', at: 9.9, dur: 2.5, kicker: '02 — Long-form', line: 'YouTube edits people *actually finish.*', chips: ['Story & pacing', 'Retention cuts', 'Thumbnails', 'Titles'] },
-  { pos: 'left', at: 12.5, dur: 2.5, kicker: '03 — Meta Ads', line: 'Ads built, launched & managed *to scale.*', chips: ['Creative', 'Targeting', 'Testing', 'Reporting'] },
-  { pos: 'center', at: 15.2, dur: 1.95, line: 'One engine. Every platform. *Never stops.*' },
-  { pos: 'center', at: 17.3, dur: 99, kicker: 'Next — your 60-second brief', line: "Let's build *yours.*", final: true },
-];
+  { pos: 'center', at: 0.35, dur: 1.95 },
+  { pos: 'center', at: 2.35, dur: 1.6 },
+  { pos: 'left', at: 7.3, dur: 2.5 },
+  { pos: 'left', at: 9.9, dur: 2.5 },
+  { pos: 'left', at: 12.5, dur: 2.5 },
+  { pos: 'center', at: 15.2, dur: 1.95 },
+  { pos: 'center', at: 17.3, dur: 99, final: true },
+].map((c, i) => ({ ...c, ...L.intro.caps[i] }));
+
+// Right-to-left pages mirror the camera so the 3D subject sits opposite the captions.
+const MIRROR = ['camX', 'lookX', 'rotY', 'offX'];
+const mx = (o) => {
+  if (!RTL) return o;
+  const r = { ...o };
+  MIRROR.forEach((k) => { if (typeof r[k] === 'number') r[k] = -r[k]; });
+  return r;
+};
 
 function words(str) {
   let em = false;
@@ -68,7 +79,7 @@ export function createIntro({ engine, audio, config, onDone, reduceMotion, onPro
   const pulse = (k) => engine && engine.pulse(reduceMotion ? k * 0.4 : k);
 
   function progress(t, total) {
-    tcEl.textContent = fmtTC(t);
+    tcEl.textContent = L.num(fmtTC(t));
     if (onProgress && total) onProgress(t / total);
     if (total === DUR) {
       CHAPTERS.forEach((c, i) => {
@@ -97,8 +108,8 @@ export function createIntro({ engine, audio, config, onDone, reduceMotion, onPro
     const kick = el.querySelector('.cap-kicker');
     const chips = el.querySelectorAll('.cap-chips span');
     t.set(el, { autoAlpha: 1, y: 0 }, 0);
-    if (kick) t.fromTo(kick, { autoAlpha: 0, x: -16 }, { autoAlpha: 1, x: 0, duration: 0.5, ease: 'power3.out' }, 0);
-    t.fromTo(el.querySelectorAll('.wi'), { yPercent: 118, rotate: 5 }, { yPercent: 0, rotate: 0, duration: 0.8, ease: 'expo.out', stagger: 0.05 }, 0.05);
+    if (kick) t.fromTo(kick, { autoAlpha: 0, x: RTL ? 16 : -16 }, { autoAlpha: 1, x: 0, duration: 0.5, ease: 'power3.out' }, 0);
+    t.fromTo(el.querySelectorAll('.wi'), { yPercent: 118, rotate: RTL ? -5 : 5 }, { yPercent: 0, rotate: 0, duration: 0.8, ease: 'expo.out', stagger: 0.05 }, 0.05);
     if (chips.length) t.fromTo(chips, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.06, ease: 'power2.out' }, 0.45);
     if (c.final) t.fromTo(el.querySelector('.cap-load i'), { scaleX: 0 }, { scaleX: 1, duration: DUR - c.at, ease: 'none' }, 0);
     else t.to(el, { autoAlpha: 0, y: -14, duration: 0.32, ease: 'power2.in' }, c.dur - 0.32);
@@ -139,11 +150,11 @@ export function createIntro({ engine, audio, config, onDone, reduceMotion, onPro
         .to(P, { speed: 0.03, duration: 2.5, ease: 'power1.in' }, 4.0)
         .to(P, { camZ: 19, twist: 0.45, duration: 3.2, ease: 'power2.inOut' }, 3.9)
         .to(P, { head: 0, duration: 0.4 }, 6.0)
-        .fromTo(P, { camX: -2.2, rotY: 0.16 }, { camX: 2.2, rotY: -0.16, duration: 3.3, ease: 'sine.inOut', immediateRender: false }, 3.95);
+        .fromTo(P, mx({ camX: -2.2, rotY: 0.16 }), mx({ camX: 2.2, rotY: -0.16, duration: 3.3, ease: 'sine.inOut', immediateRender: false }), 3.95);
 
       const fmt = (at, f, cam) => {
         tl.to(P, { focusV: f[0], focusW: f[1], focusA: f[2], duration: 0.6, ease: 'power2.out' }, at)
-          .to(P, { ...cam, duration: 2.3, ease: 'power3.inOut' }, at - 0.15)
+          .to(P, { ...mx(cam), duration: 2.3, ease: 'power3.inOut' }, at - 0.15)
           .call(() => { audio.hit('whoosh'); pulse(0.45); }, null, at);
       };
       fmt(7.2, [1, 0.1, 0.1], { camX: -7.2, camY: 0.4, camZ: 10.5, lookX: -8.4, lookY: 0.2, rotY: 0.18, twist: 0.15, speed: 0.02 });
@@ -152,7 +163,7 @@ export function createIntro({ engine, audio, config, onDone, reduceMotion, onPro
 
       // finale
       tl.to(P, { focusV: 0.7, focusW: 0.7, focusA: 0.7, duration: 0.5 }, 15.0)
-        .to(P, { camX: 0, camY: 0, lookX: 0, lookY: 0, camZ: 22, twist: 1, speed: 0.13, warp: 1, aberr: 1.1, bloom: 1.25, rotY: 0.45, rotX: -0.12, duration: 1.9, ease: 'power3.inOut' }, 15.0)
+        .to(P, { camX: 0, camY: 0, lookX: 0, lookY: 0, camZ: 22, twist: 1, speed: 0.13, warp: 1, aberr: 1.1, bloom: 1.25, rotY: RTL ? -0.45 : 0.45, rotX: -0.12, duration: 1.9, ease: 'power3.inOut' }, 15.0)
         .to(P, { speed: 0.04, warp: 0, aberr: 0.15, bloom: 0.9, twist: 0.4, camZ: 21, rotY: 0, rotX: 0, focusV: 0.45, focusW: 0.45, focusA: 0.45, duration: 1.5, ease: 'power3.out' }, 17.15);
     }
 

@@ -8,6 +8,7 @@ export const LABELS = {
   goal: { leads: 'More leads & enquiries', sales: 'More orders & sales', audience: 'A bigger audience', authority: 'Authority & trust' },
   volume: { starter: '4 – 8 pieces / month', steady: '12 – 20 pieces / month', scale: '30+ pieces / month', unsure: 'Not sure yet' },
   package: { ignite: 'Ignite', orbit: 'Orbit', infinity: 'Infinity' },
+  lang: { en: '🇬🇧 English', tr: '🇹🇷 Turkish', fa: '🇮🇷 Persian' },
 };
 const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -48,6 +49,7 @@ export function parseFunnelEvent(body) {
     },
     utm,
     page,
+    lang: pickId('lang', body.lang),
   };
 }
 
@@ -83,6 +85,7 @@ export async function insertFunnelLead(config, ev) {
       goal: ev.answers.goal,
       volume: ev.answers.volume,
       recommended_package: ev.pkg,
+      lang: ev.lang,
       ...ev.utm,
       page: ev.page,
     },
@@ -115,6 +118,8 @@ export function replyHints(ev) {
   if (volume === 'scale') hints.push('High volume: offer a 3-month commitment for a better monthly rate.');
   if (business === 'local') hints.push('Local business: mention location targeting and a quick on-site shoot day.');
   if (business === 'ecom') hints.push('E-commerce: ask for 3 hero products and their best-selling price point.');
+  if (ev.lang === 'fa') hints.unshift('They took the brief in Persian: reply in Persian (فارسی).');
+  if (ev.lang === 'tr') hints.unshift('They took the brief in Turkish: reply in Turkish (Türkçe).');
   return hints.slice(0, 4);
 }
 
@@ -131,6 +136,7 @@ export function renderFunnelEmail(ev, { id } = {}) {
     ['Name', ev.answers.name || '— (skipped)'],
     ['Business name / Instagram', ev.answers.brand || '—'],
     ['Package they chose', pkg],
+    ['Language — reply in', L.lang[ev.lang] || '🇬🇧 English'],
     ['Business', L.business[ev.answers.business] || '—'],
     ['Needs', ev.answers.needs.map((n) => L.needs[n]).join(', ') || '—'],
     ['Main goal', L.goal[ev.answers.goal] || '—'],

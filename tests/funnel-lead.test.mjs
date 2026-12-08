@@ -202,3 +202,17 @@ test('telegram-setup: reports missing token, then waiting for code', async () =>
   assert.equal(j.status, 'waiting_for_code');
   assert.equal(j.bot, '@arfinity_leads_bot');
 });
+
+test('language: whitelisted, stored, and shown in the alerts with a reply-in hint', async () => {
+  assert.equal(parseFunnelEvent(payload('quiz_complete', { lang: 'xx' })).lang, null);
+  const ev = parseFunnelEvent(payload('quiz_complete', { lang: 'fa', page: 'https://www.arfinity.studio/brief/fa?utm_source=ig' }));
+  assert.equal(ev.lang, 'fa');
+  assert.equal(ev.page, 'https://www.arfinity.studio/brief/fa');
+  const mail = renderFunnelEmail(ev, { id: LEAD });
+  assert.match(mail.text, /Persian/);
+  assert.match(mail.text, /reply in Persian/);
+  let row;
+  globalThis.fetch = async (url, opts = {}) => { row = JSON.parse(opts.body); return new Response(JSON.stringify([{ id: LEAD }]), { status: 201 }); };
+  await handler(req(payload('quiz_complete', { lang: 'tr' })), fakeRes());
+  assert.equal(row.lang, 'tr');
+});

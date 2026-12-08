@@ -1,7 +1,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 //  ARFINITY STUDIO — FUNNEL CONFIG
-//  Everything you will ever want to edit lives in this one file.
+//  Settings live here; every visible word lives in src/locales/<en|tr|fa>.js.
 // ─────────────────────────────────────────────────────────────────────────────
+
+import { L } from './i18n.js';
 
 const qs = new URLSearchParams(location.search);
 
@@ -36,110 +38,29 @@ export const CONFIG = {
   //   META_PIXEL_ID + META_CAPI_TOKEN set (see README). Leave as is.
   capiEndpoint: '/api/capi',
 
-  // ── The quiz ───────────────────────────────────────────────────────────────
+  // ── The quiz: structure lives here, the words live in src/locales/<lang>.js ──
   quiz: [
-    {
-      id: 'business',
-      type: 'single',
-      kicker: 'Your business',
-      title: 'What are you building?',
-      hint: 'Pick the closest match.',
-      options: [
-        { id: 'local', label: 'Local business', desc: 'Clinic, salon, restaurant, gym, real estate…', icon: 'pin' },
-        { id: 'ecom', label: 'E-commerce / product brand', desc: 'You sell products online', icon: 'bag' },
-        { id: 'creator', label: 'Coach, creator or personal brand', desc: 'You are the face of the business', icon: 'user' },
-        { id: 'b2b', label: 'Agency, SaaS or B2B', desc: 'Trust and authority close the deal', icon: 'brief' },
-        { id: 'other', label: 'Something else', desc: 'We work across industries', icon: 'spark' },
-      ],
-    },
-    {
-      id: 'needs',
-      type: 'multi',
-      kicker: 'Your engine',
-      title: 'What should we run for you?',
-      hint: 'Choose everything that applies.',
-      options: [
-        { id: 'short', label: 'Short-form videos', desc: 'Reels · TikTok · YouTube Shorts · Facebook · LinkedIn', icon: 'short' },
-        { id: 'long', label: 'Long-form YouTube edits', desc: 'Retention-first edits, thumbnails & titles', icon: 'long' },
-        { id: 'ads', label: 'Meta Ads management', desc: 'Facebook + Instagram ads, from creative to scale', icon: 'ads' },
-        { id: 'unsure', label: 'Not sure — guide me', desc: 'We will recommend the right mix', icon: 'spark', exclusive: true },
-      ],
-    },
-    {
-      id: 'goal',
-      type: 'single',
-      kicker: 'Your goal',
-      title: 'What is the #1 result you want?',
-      hint: 'One answer — we will build around it.',
-      options: [
-        { id: 'leads', label: 'More leads & enquiries', desc: 'Fill the inbox and the calendar', icon: 'mail' },
-        { id: 'sales', label: 'More orders & sales', desc: 'Turn attention into revenue', icon: 'bag' },
-        { id: 'audience', label: 'A bigger audience', desc: 'Followers, views, reach', icon: 'users' },
-        { id: 'authority', label: 'Authority & trust', desc: 'Become the obvious choice in your market', icon: 'star' },
-      ],
-    },
-    {
-      id: 'volume',
-      type: 'single',
-      kicker: 'Your pace',
-      title: 'How much content, every month?',
-      hint: 'Rough is fine — we can adjust on WhatsApp.',
-      options: [
-        { id: 'starter', label: '4 – 8 pieces', desc: 'Getting started', icon: 'one' },
-        { id: 'steady', label: '12 – 20 pieces', desc: 'Posting consistently', icon: 'two' },
-        { id: 'scale', label: '30+ pieces', desc: 'Dominating the feed', icon: 'three' },
-        { id: 'unsure', label: 'Not sure yet', desc: 'Advise me', icon: 'spark' },
-      ],
-    },
-    {
-      id: 'name',
-      type: 'text',
-      kicker: 'Last step',
-      title: 'Who are we talking to?',
-      hint: 'Both optional — they go in your WhatsApp message so we can look you up and reply with real ideas.',
-      placeholder: 'Your first name',
-      placeholder2: 'Business name or @instagram',
-    },
-  ],
+    { id: 'business', type: 'single', options: [['local', 'pin'], ['ecom', 'bag'], ['creator', 'user'], ['b2b', 'brief'], ['other', 'spark']] },
+    { id: 'needs', type: 'multi', options: [['short', 'short'], ['long', 'long'], ['ads', 'ads'], ['unsure', 'spark', true]] },
+    { id: 'goal', type: 'single', options: [['leads', 'mail'], ['sales', 'bag'], ['audience', 'users'], ['authority', 'star']] },
+    { id: 'volume', type: 'single', options: [['starter', 'one'], ['steady', 'two'], ['scale', 'three'], ['unsure', 'spark']] },
+    { id: 'name', type: 'text' },
+  ].map((s) => {
+    const t = L.quiz[s.id];
+    return {
+      ...t,
+      id: s.id,
+      type: s.type,
+      options: s.options && s.options.map(([id, icon, exclusive]) => ({ id, icon, exclusive: !!exclusive, label: t.options[id][0], desc: t.options[id][1] })),
+    };
+  }),
 
-  // ── The packages (placeholders — edit names, counts and bullets freely) ──────
+  // ── The packages (names stay the same in every language) ──
   packages: [
-    {
-      id: 'ignite',
-      name: 'Ignite',
-      tagline: 'Show up everywhere, every single week.',
-      items: [
-        '12 short-form edits / month — Reels, TikTok, Shorts',
-        'Scroll-stopping hooks, captions & cover frames',
-        'Platform-ready exports for every channel',
-        'Monthly content calendar',
-      ],
-    },
-    {
-      id: 'orbit',
-      name: 'Orbit',
-      tagline: 'Short-form reach plus long-form depth.',
-      items: [
-        '16 short-form edits / month',
-        '2 long-form YouTube edits / month',
-        'Thumbnail & title direction',
-        'Long-form chopped into extra shorts',
-        'Monthly content calendar',
-      ],
-    },
-    {
-      id: 'infinity',
-      name: 'Infinity',
-      tagline: 'The full content engine — organic and paid.',
-      items: [
-        '24 short-form edits / month',
-        '4 long-form YouTube edits / month',
-        'Meta Ads management — setup, creative testing, weekly optimisation',
-        'Ad creatives built from your best content',
-        'Monthly performance report',
-      ],
-    },
-  ],
+    { id: 'ignite', name: 'Ignite' },
+    { id: 'orbit', name: 'Orbit' },
+    { id: 'infinity', name: 'Infinity' },
+  ].map((p) => ({ ...p, ...L.packages[p.id] })),
 };
 
 // ── Recommendation logic ─────────────────────────────────────────────────────

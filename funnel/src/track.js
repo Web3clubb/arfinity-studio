@@ -2,6 +2,7 @@
 // so Meta counts each event once and still sees the ones ad blockers or iOS hide.
 // Also: UTM + fbclid capture, GTM dataLayer.
 import { CONFIG } from './config.js';
+import { LANG } from './i18n.js';
 
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { /* private mode */ } return v; };
 const rid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
@@ -37,7 +38,7 @@ if (pixelOn) {
 
 function send(metaEvent, params, standard) {
   const eventID = rid();
-  const custom = { ...params, ...pick(utm, ['utm_source', 'utm_campaign', 'utm_content']) };
+  const custom = { ...params, lang: LANG, ...pick(utm, ['utm_source', 'utm_campaign', 'utm_content']) };
   try {
     if (pixelOn) window.fbq(standard ? 'track' : 'trackCustom', metaEvent, custom, { eventID });
   } catch (e) { /* noop */ }

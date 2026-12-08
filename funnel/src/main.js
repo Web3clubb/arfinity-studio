@@ -6,6 +6,8 @@ import { audio } from './audio.js';
 import { createIntro } from './intro.js';
 import { createFunnel } from './funnel.js';
 import { track } from './track.js';
+import { L, wireLangSwitch } from './i18n.js';
+import '@fonts';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const STAGES = ['intro', 'quiz', 'scan', 'result'];
@@ -37,11 +39,13 @@ const intro = createIntro({
   onDone: () => funnel.start(),
 });
 
+wireLangSwitch(document);
+
 // ── sound toggle (works across every stage) ──
 const soundBtn = document.getElementById('sound');
 function paintSound(on) {
   soundBtn.setAttribute('aria-pressed', String(on));
-  soundBtn.querySelector('.s-label').textContent = on ? 'Sound on' : 'Tap for sound';
+  soundBtn.querySelector('.s-label').textContent = on ? L.html.soundOn : L.html.soundOff;
   soundBtn.classList.toggle('is-on', on);
 }
 soundBtn.addEventListener('click', async () => {
