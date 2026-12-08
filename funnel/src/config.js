@@ -29,7 +29,7 @@ export const CONFIG = {
 
   // ▶ OPTIONAL — Meta Pixel. Fires ViewContent (quiz start), Lead (quiz done),
   //   Contact (WhatsApp click) so your own Meta ads can optimise on real leads.
-  metaPixelId: '',
+  metaPixelId: '1802309854201505',
 
   // ▶ Conversions API endpoint (server-side copy of every Pixel event).
   //   Works automatically once the site runs on Vercel with the env vars
