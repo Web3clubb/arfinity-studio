@@ -1,0 +1,2 @@
+# Funnel source (built into /brief.html with: cd funnel && npm ci && npm run build)
+funnel/

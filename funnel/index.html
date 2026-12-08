@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Arfinity Studio — The Content Engine</title>
+  <meta name="claude:search" content="A cinematic 3D lead funnel for Arfinity Studio, a content engine agency for short-form social video, long-form YouTube editing and Meta ads management. Visitors watch an autoplaying 3D intro film of content frames looping on an infinity ribbon, answer a five-step brief, get a recommended package and open WhatsApp with their answers pre-filled. Dark film-suite look with orange highlights, like an interactive agency landing page or quiz funnel.">
+  <meta name="description" content="Arfinity Studio runs your content engine: short-form for every platform, long-form YouTube edits and Meta ads management. Take the 60-second brief and get your package on WhatsApp.">
+  <meta name="theme-color" content="#09090a">
+  <meta property="og:title" content="Arfinity Studio — The Content Engine">
+  <meta property="og:description" content="Short-form for every platform, long-form YouTube edits and Meta ads — one engine that never stops. Take the 60-second brief.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 24'%3E%3Crect width='48' height='24' rx='5' fill='%2309090a'/%3E%3Cpath d='M24 12C30 3 45 3 45 12C45 21 30 21 24 12C18 3 3 3 3 12C3 21 18 21 24 12Z' fill='none' stroke='%23ff5a1f' stroke-width='3.4'/%3E%3C/svg%3E">
+</head>
+<body data-stage="intro">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="scrim" aria-hidden="true"></div>
+  <div id="flash" aria-hidden="true"></div>
+
+  <div id="boot" aria-hidden="true">
+    <svg viewBox="0 0 48 24" class="boot-inf"><path d="M24 12C30 3 45 3 45 12C45 21 30 21 24 12C18 3 3 3 3 12C3 21 18 21 24 12Z"/></svg>
+  </div>
+
+  <button id="sound" class="chip chip--sound" type="button" aria-pressed="false">
+    <svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="s-body" d="M3.5 9.5h3.8L12 5.5v13l-4.7-4H3.5z"/><path class="s-on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.4a7.8 7.8 0 0 1 0 11.2"/><path class="s-off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+    <span class="s-label">Tap for sound</span>
+  </button>
+
+  <main id="ui">
+    <!-- 1 · INTRO FILM ─────────────────────────────────────────── -->
+    <section id="intro" class="stage" aria-label="Intro film">
+      <video id="introVideo" class="intro-video" muted playsinline preload="auto" aria-hidden="true"></video>
+      <div class="bars bars--top"></div>
+      <div class="bars bars--bot"></div>
+
+      <header class="hud">
+        <div class="brand">
+          <svg viewBox="0 0 48 24" aria-hidden="true"><path d="M24 12C30 3 45 3 45 12C45 21 30 21 24 12C18 3 3 3 3 12C3 21 18 21 24 12Z"/></svg>
+          <span>Arfinity<b>Studio</b></span>
+        </div>
+        <div class="hud-tc mono"><i class="rec"></i><span class="hud-rec">REC</span><span id="tc">00:00:00:00</span></div>
+      </header>
+
+      <div id="captions" class="captions" aria-live="polite"></div>
+
+      <div id="lockup" class="lockup">
+        <h1>
+          <span class="lk-row"><span class="lk-in">Arfinity</span></span>
+          <span class="lk-row"><span class="lk-in lk-out">Studio</span></span>
+        </h1>
+        <p class="lk-tag mono"><span>The content engine</span> <i>·</i> <span>Short-form</span> <i>·</i> <span>Long-form</span> <i>·</i> <span>Meta Ads</span></p>
+      </div>
+
+      <footer class="hud-bot">
+        <div id="chapters" class="chapters mono" aria-hidden="true"></div>
+        <button id="skip" class="chip chip--skip" type="button">Skip intro
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </footer>
+    </section>
+
+    <!-- 2 · QUIZ ──────────────────────────────────────────────── -->
+    <section id="quiz" class="stage" aria-label="Your 60-second brief" hidden>
+      <div class="q-wrap">
+        <header class="q-top">
+          <div class="brand">
+            <svg viewBox="0 0 48 24" aria-hidden="true"><path d="M24 12C30 3 45 3 45 12C45 21 30 21 24 12C18 3 3 3 3 12C3 21 18 21 24 12Z"/></svg>
+            <span>Arfinity<b>Studio</b></span>
+          </div>
+          <div class="q-meter">
+            <div id="qProgress" class="q-progress" role="progressbar" aria-label="Brief progress" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1"></div>
+            <span id="qCount" class="q-count mono">01 / 05</span>
+          </div>
+        </header>
+        <div id="qBody" class="q-body"></div>
+        <footer class="q-foot">
+          <button id="qBack" class="link" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back
+          </button>
+          <span class="q-keys mono">Press 1–5 to answer</span>
+          <button id="qNext" class="btn btn--primary" type="button" hidden><span>Continue</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- 3 · SCAN ──────────────────────────────────────────────── -->
+    <section id="scan" class="stage" aria-label="Building your engine" hidden>
+      <div class="scan-box">
+        <p class="kicker mono"><i class="live"></i>Building your engine</p>
+        <ol id="scanList" class="scan-list mono"></ol>
+        <div class="scan-bar"><i></i></div>
+      </div>
+    </section>
+
+    <!-- 4 · RESULT ────────────────────────────────────────────── -->
+    <section id="result" class="stage" aria-label="Your package" hidden></section>
+  </main>
+
+  <noscript>
+    <div class="nojs">
+      <h1>Arfinity Studio</h1>
+      <p>Short-form for every platform, long-form YouTube edits and Meta ads management.</p>
+      <p><a href="https://wa.me/905468779978">Message us on WhatsApp: +90 546 877 99 78</a></p>
+    </div>
+  </noscript>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
