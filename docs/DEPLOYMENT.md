@@ -115,3 +115,15 @@ are a browser-side fallback doing the same. Check what a visitor gets: `/?__lang
 For ads, link straight to the language: `https://www.arfinity.studio/brief/tr?utm_source=facebook&...`.
 Every lead row has `lang`, and the Telegram/email alert says which language to reply in.
 Words live in `funnel/src/locales/{en,tr,fa}.js`. The old homepage is in `legacy/` (not deployed).
+
+## Running costs (all free tiers)
+
+| Service | Plan | Free limit that matters |
+| --- | --- | --- |
+| Vercel (hosting, /api, language middleware) | Hobby | 100 GB traffic, 1M edge requests / month |
+| Supabase (lead storage) | Free | Pauses after ~7 days with no activity; leads keep it awake. Alerts do not depend on it (`TELEGRAM_CHAT_ID` is set in Vercel). |
+| Telegram bot (lead alerts) | Free | none |
+| Resend (backup email alerts) | Free | 3,000 emails / month, 100 / day, 1 domain |
+| Meta Pixel + Conversions API | Free | none (ad spend is separate) |
+
+No card is attached to any of these for this project; on a free plan, hitting a limit pauses the service instead of billing.
