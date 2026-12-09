@@ -45,14 +45,32 @@ function schema(p) {
   } else {
     graph.push({ '@type': p.type === 'collection' ? 'CollectionPage' : 'WebPage', '@id': `${url}#webpage`, url, name: p.title, description: p.description, inLanguage: 'en', isPartOf: { '@id': `${SITE}/#website` }, about: { '@id': ORG }, primaryImageOfPage: image });
   }
+  for (const v of p.videos || []) graph.push({ '@type': 'VideoObject', name: v.name, description: v.description, thumbnailUrl: `${SITE}${v.poster}`, contentUrl: `${SITE}${v.src}`, uploadDate: p.published, duration: v.duration, inLanguage: 'en', publisher: { '@id': ORG }, isPartOf: { '@id': `${url}#article` } });
   for (const s of p.services || []) graph.push({ '@type': 'Service', name: s.name, description: s.description, serviceType: s.serviceType || s.name, audience: s.audience ? { '@type': 'BusinessAudience', name: s.audience } : undefined, provider: { '@id': ORG } });
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+}
+
+const CTA = `<aside class="cta">
+      <h2>Want this for your property?</h2>
+      <p>Answer five quick questions (about 60 seconds). We reply on WhatsApp with a matched plan, in English, Turkish or Persian.</p>
+      <a class="btn" href="${BRIEF}">Start your 60-second brief</a>
+    </aside>`;
+
+// Wide layout for showcase pages: the body brings its own hero (with the h1), sections and .wrap blocks.
+function showcaseMain(p, crumbs) {
+  return `<main class="sx">
+    <div class="wrap">${crumbs}</div>
+    <article>
+${p.body.trim()}
+    </article>
+    <div class="wrap">${CTA}</div>
+  </main>`;
 }
 
 function layout(p) {
   const url = `${SITE}${p.path}`;
   const img = `${SITE}${p.image || '/og/hotels.jpg'}`;
-  const nav = [['/hotels', 'For hotels'], ['/guides', 'Guides']].map(([h, t]) => `<a href="${h}"${p.path === h ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+  const nav = [['/hotels', 'For hotels'], ['/work/azure-house', 'Showcase'], ['/guides', 'Guides']].map(([h, t]) => `<a href="${h}"${p.path === h ? ' aria-current="page"' : ''}>${t}</a>`).join('');
   const crumbs = p.crumbs ? `<p class="crumbs">${p.crumbs.map((c) => `<a href="${c.path}">${esc(c.name)}</a> / `).join('')}${esc(p.crumb || p.h1)}</p>` : '';
   const meta = p.type === 'article' ? `<p class="meta">By Arfinity Studio · Published <time datetime="${p.published}">${new Date(p.published).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</time>${p.modified && p.modified !== p.published ? ` · Updated <time datetime="${p.modified}">${p.modified}</time>` : ''}</p>` : '';
   return `<!DOCTYPE html>
@@ -79,29 +97,25 @@ function layout(p) {
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/site/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/site/site.css">
-  <script type="application/ld+json">${schema(p)}</script>
+  <script type="application/ld+json">${schema(p)}</script>${p.showcase ? '\n  <script src="/site/showcase.js" defer></script>' : ''}
 </head>
 <body>
   <header class="top"><div class="wrap">
     <a class="brand" href="/hotels">${INF}<span>Arfinity<b>Studio</b></span></a>
     <nav class="nav" aria-label="Main">${nav}<a class="btn" href="${BRIEF}">Start your brief</a></nav>
   </div></header>
-  <main class="wrap">
+  ${p.showcase ? showcaseMain(p, crumbs) : `<main class="wrap">
     ${crumbs}
     <article>
       <h1>${esc(p.h1 || p.title)}</h1>
       ${meta}
 ${p.body.trim()}
     </article>
-    <aside class="cta">
-      <h2>Want this for your property?</h2>
-      <p>Answer five quick questions (about 60 seconds). We reply on WhatsApp with a matched plan, in English, Turkish or Persian.</p>
-      <a class="btn" href="${BRIEF}">Start your 60-second brief</a>
-    </aside>
-  </main>
+    ${CTA}
+  </main>`}
   <footer class="foot"><div class="wrap">
     <span>© ${new Date().getFullYear()} Arfinity Studio · AI-assisted films and content for hotels and lifestyle brands</span>
-    <span><a href="/hotels">For hotels</a> · <a href="/guides">Guides</a> · <a href="https://wa.me/905468779978">WhatsApp</a> · <a href="/privacy">Privacy</a></span>
+    <span><a href="/hotels">For hotels</a> · <a href="/work/azure-house">Showcase</a> · <a href="/guides">Guides</a> · <a href="https://wa.me/905468779978">WhatsApp</a> · <a href="/privacy">Privacy</a></span>
   </div></footer>
 </body>
 </html>

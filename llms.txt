@@ -6,6 +6,9 @@
 - [For hotels](https://www.arfinity.studio/hotels): AI hotel films, pre-opening visualisation, Reels series and Meta ads for direct bookings.
 - [60-second brief (English)](https://www.arfinity.studio/brief/en): five questions, then a matched plan on WhatsApp. Also in [Turkish](https://www.arfinity.studio/brief/tr) and [Persian](https://www.arfinity.studio/brief/fa).
 
+## Showcase
+- [The Azure House](https://www.arfinity.studio/work/azure-house): an AI-made concept guesthouse in Tbilisi, taken from one floor plan to photoreal rooms, cinematic films and vertical Reels. The property and the guest character are not real; every image is labelled as AI.
+
 ## Guides
 - [7 shots that sell a boutique hotel room](https://www.arfinity.studio/guides/boutique-hotel-room-shots)
 - [Pre-opening hotel marketing: when to start and what to show](https://www.arfinity.studio/guides/pre-opening-hotel-marketing)

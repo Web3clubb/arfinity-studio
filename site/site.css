@@ -43,3 +43,55 @@ a.card { color: var(--bone); text-decoration: none; display: block; } a.card:hov
 .foot .wrap { max-width: 1040px; display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; }
 .foot a { color: var(--dim); }
 @media (max-width: 640px) { .nav a:not(.btn) { display: none; } body { font-size: 17px; } }
+
+/* Showcase pages (/work/...): full-width media sections */
+.wrap-wide { max-width: 1100px; margin: 0 auto; padding: 0 22px; }
+.tag { display: inline-block; font: 600 11px/1 'Instrument', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--bone); background: rgba(9,9,10,.62); border: 1px solid rgba(241,236,226,.28); border-radius: 999px; padding: 6px 10px; backdrop-filter: blur(6px); }
+.sx .crumbs { margin-bottom: 14px; }
+.sx-hero { position: relative; min-height: min(86vh, 760px); display: flex; align-items: flex-end; overflow: hidden; background: #1b1612; }
+.sx-hero-v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sx-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(9,9,10,.15) 0%, rgba(9,9,10,.35) 45%, rgba(9,9,10,.94) 100%); }
+.sx-hero-in { position: relative; z-index: 1; max-width: 900px; padding-top: 120px; padding-bottom: 44px; }
+.sx-hero h1 { font-size: clamp(38px, 6.4vw, 68px); margin: 14px 0 16px; text-shadow: 0 2px 30px rgba(0,0,0,.45); }
+.sx-hero .lede { color: rgba(241,236,226,.88); max-width: 680px; }
+.sx-kicker { margin: 0; }
+.sx-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin: 24px 0 0; }
+.sx-ghost { color: var(--bone); text-decoration: none; font-weight: 600; } .sx-ghost:hover { color: var(--orange); }
+.sx .meta { margin-top: 26px; }
+.sx-band { background: var(--ink-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 8px 0 56px; margin: 56px 0; }
+.sx figure { margin: 0; position: relative; }
+.sx figure img, .sx figure video { display: block; width: 100%; height: auto; border-radius: 14px; background: #1b1612; }
+.sx figure > .tag { position: absolute; top: 10px; left: 10px; }
+.sx figcaption { font-size: 15px; color: var(--dim); margin-top: 8px; }
+.sx-ba { position: relative; margin-top: 8px; margin-bottom: 40px; }
+.sx-ba > img, .sx-ba-b img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 14px; }
+.sx-ba > img { object-position: 50% 45%; background: #f6f3ec; }
+.sx-ba-b { position: absolute; inset: 0 22px; clip-path: inset(0 0 0 50%); }
+.sx-ba-b img { height: 100%; }
+.sx-ba input { position: absolute; inset: 0 22px; width: calc(100% - 44px); height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.sx-ba::after { content: ''; position: absolute; top: 0; bottom: 0; left: calc(22px + (100% - 44px) * var(--p, .5)); width: 3px; margin-left: -1.5px; background: var(--orange); box-shadow: 0 0 0 1px rgba(0,0,0,.25); pointer-events: none; }
+.sx-ba-tag { position: absolute; top: 10px; right: 32px; }
+.sx-steps { list-style: none; padding-left: 22px; display: grid; gap: 28px; }
+.sx-steps li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 26px; align-items: center; margin: 0; }
+.sx-steps figure img { aspect-ratio: 3 / 2; object-fit: cover; }
+.sx-steps h3 { margin-top: 0; }
+.sx-steps p { color: var(--dim); margin: 0; }
+.sx-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 18px; margin: 22px auto 30px; }
+.sx-gallery .sx-wide { grid-column: 1 / -1; }
+.sx-films { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 18px; margin: 22px auto 10px; }
+.sx-reels { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(210px, 260px); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 10px 22px 12px; max-width: 1144px; margin: 0 auto; scrollbar-color: var(--orange) transparent; }
+.sx-reels figure { scroll-snap-align: start; }
+.sx-reels video { aspect-ratio: 9 / 16; object-fit: cover; cursor: pointer; }
+.sx-reels figure.sound::after { content: '🔊'; position: absolute; top: 10px; right: 10px; font-size: 14px; background: rgba(9,9,10,.62); border-radius: 999px; padding: 5px 8px; }
+@media (max-width: 760px) {
+  .sx-steps li { grid-template-columns: 1fr; gap: 12px; }
+  .sx-gallery, .sx-films { grid-template-columns: 1fr; }
+  .sx-hero { min-height: 82vh; }
+}
+@media (prefers-reduced-motion: reduce) { .sx-hero-v { display: none; } .sx-hero { background: #1b1612 url('/media/azure/film-rooftop.webp') center / cover; } }
+.sx-steps li:first-child img { object-fit: contain; background: #f6f3ec; }
+.sx .cards { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+@media (max-width: 760px) {
+  .sx-hero::after { background: linear-gradient(180deg, rgba(9,9,10,.25) 0%, rgba(9,9,10,.72) 35%, rgba(9,9,10,.95) 100%); }
+  .sx-ba > img, .sx-ba-b img { aspect-ratio: 1 / 1; }
+}
