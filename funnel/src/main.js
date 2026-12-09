@@ -6,6 +6,7 @@ import { audio } from './audio.js';
 import { createIntro } from './intro.js';
 import { createFunnel } from './funnel.js';
 import { track } from './track.js';
+import { showConsentBanner } from './consent.js';
 import { L, wireLangSwitch } from './i18n.js';
 import '@fonts';
 
@@ -76,6 +77,7 @@ async function boot() {
   const bootEl = document.getElementById('boot');
   gsap.to(bootEl, { autoAlpha: 0, duration: 0.5, delay: 0.15, onComplete: () => bootEl.remove() });
   track('page_view');
+  showConsentBanner();
   intro.play();
   // #brief deep-link (e.g. for retargeting ads) and returning visitors jump straight into the quiz
   let seen = false;

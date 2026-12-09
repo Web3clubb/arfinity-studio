@@ -413,3 +413,12 @@ body:not([data-stage='intro']) #sound .s-label { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .btn--wa::after, #sound:not(.is-on), .live, .q-progress i.is-now b { animation: none; }
 }
+
+/* cookie consent (Meta Pixel only loads after Accept) */
+.consent { position: fixed; z-index: 60; inset-inline-end: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); max-width: 400px; padding: 14px 16px; border-radius: 14px; background: rgba(14, 10, 9, .94); border: 1px solid rgba(241, 236, 226, .16); box-shadow: 0 12px 40px rgba(0, 0, 0, .45); color: #f1ece2; font-size: 13.5px; line-height: 1.5; backdrop-filter: blur(10px); }
+.consent p { margin: 0 0 10px; }
+.consent a { color: var(--orange); }
+.consent-btns { display: flex; gap: 8px; justify-content: flex-end; }
+.consent button { font: inherit; font-weight: 600; border-radius: 999px; padding: 7px 16px; cursor: pointer; border: 1px solid rgba(241, 236, 226, .3); background: transparent; color: #f1ece2; }
+.consent .consent-yes { background: var(--orange); border-color: var(--orange); color: #120703; }
+@media (max-width: 560px) { .consent { inset-inline: 10px; max-width: none; bottom: calc(10px + env(safe-area-inset-bottom)); } }

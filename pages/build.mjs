@@ -105,8 +105,9 @@ function layout(p) {
   <link rel="preload" href="/site/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/site/site.css">
   <script type="application/ld+json">${schema(p)}</script>${p.showcase ? '\n  <script src="/site/showcase.js" defer></script>' : ''}
+  <script src="/site/consent.js" defer></script>
 </head>
-<body>
+<body data-page="${p.path.slice(1)}">
   <header class="top"><div class="wrap">
     <a class="brand" href="/hotels">${INF}<span>Arfinity<b>Studio</b></span></a>
     <nav class="nav" aria-label="Main">${nav}<a class="btn" href="${BRIEF}">Start your brief</a></nav>

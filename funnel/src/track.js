@@ -3,6 +3,7 @@
 // Also: UTM + fbclid capture, GTM dataLayer.
 import { CONFIG } from './config.js';
 import { LANG } from './i18n.js';
+import { consent, onConsent } from './consent.js';
 
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { /* private mode */ } return v; };
 const rid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
@@ -20,23 +21,31 @@ if (UTM_KEYS.some((k) => qs.get(k))) {
   UTM_KEYS.forEach((k) => { if (qs.get(k)) utm[k] = qs.get(k).slice(0, 120); });
   try { sessionStorage.setItem('arf_utm', JSON.stringify(utm)); } catch (e) { /* noop */ }
 }
-// _fbc cookie from fbclid (the pixel also does this; we do it too so the server always has it)
-if (utm.fbclid && !/(^|; )_fbc=/.test(document.cookie)) {
-  document.cookie = `_fbc=fb.1.${Date.now()}.${utm.fbclid}; path=/; max-age=7776000; SameSite=Lax`;
-}
-
-const pixelOn = Boolean(CONFIG.metaPixelId);
-const capiOn = pixelOn && CONFIG.capiEndpoint && location.protocol === 'https:';
+const pixelConfigured = Boolean(CONFIG.metaPixelId);
+let pixelOn = false; // true only after the visitor accepts cookies (see consent.js)
+let capiOn = false;
 let userName = '';
+const pending = []; // Meta events from before the choice; sent on Accept, dropped on Decline
 
-if (pixelOn) {
+function enableMeta() {
+  if (!pixelConfigured || pixelOn) return;
+  // _fbc cookie from fbclid (the pixel also does this; we do it too so the server always has it)
+  if (utm.fbclid && !/(^|; )_fbc=/.test(document.cookie)) {
+    document.cookie = `_fbc=fb.1.${Date.now()}.${utm.fbclid}; path=/; max-age=7776000; SameSite=Lax`;
+  }
   /* eslint-disable */
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
   /* eslint-enable */
   window.fbq('init', CONFIG.metaPixelId, { external_id: visitorId });
+  pixelOn = true;
+  capiOn = Boolean(CONFIG.capiEndpoint) && location.protocol === 'https:';
+  pending.splice(0).forEach((a) => send(...a));
 }
+if (consent() === 'granted') enableMeta();
+onConsent((v) => { if (v === 'granted') enableMeta(); else pending.length = 0; });
 
 function send(metaEvent, params, standard) {
+  if (!pixelOn) { if (pixelConfigured && consent() === null) pending.push([metaEvent, params, standard]); return; }
   const eventID = rid();
   const custom = { ...params, lang: LANG, ...pick(utm, ['utm_source', 'utm_campaign', 'utm_content']) };
   try {

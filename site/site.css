@@ -95,3 +95,10 @@ a.card { color: var(--bone); text-decoration: none; display: block; } a.card:hov
   .sx-hero::after { background: linear-gradient(180deg, rgba(9,9,10,.25) 0%, rgba(9,9,10,.72) 35%, rgba(9,9,10,.95) 100%); }
   .sx-ba > img, .sx-ba-b img { aspect-ratio: 1 / 1; }
 }
+/* cookie consent (Meta Pixel only loads after Accept) */
+.consent { position: fixed; z-index: 60; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); max-width: 400px; padding: 14px 16px; border-radius: 14px; background: rgba(19,19,21,.96); border: 1px solid var(--line); box-shadow: 0 12px 40px rgba(0,0,0,.45); font-size: 14px; line-height: 1.5; }
+.consent p { margin: 0 0 10px; }
+.consent-btns { display: flex; gap: 8px; justify-content: flex-end; }
+.consent button, .consent-reset { font: inherit; font-weight: 600; border-radius: 999px; padding: 7px 16px; cursor: pointer; border: 1px solid rgba(241,236,226,.3); background: transparent; color: var(--bone); }
+.consent .consent-yes { background: var(--orange); border-color: var(--orange); color: var(--ink); }
+@media (max-width: 560px) { .consent { left: 10px; right: 10px; max-width: none; } }
