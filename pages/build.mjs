@@ -118,7 +118,7 @@ function layout(p) {
       ${meta}
 ${p.body.trim()}
     </article>
-    ${CTA}
+    ${p.noCta ? '' : CTA}
   </main>`}
   <footer class="foot"><div class="wrap">
     <span>© ${new Date().getFullYear()} Arfinity Studio · AI-assisted films and content for hotels and lifestyle brands</span>
