@@ -17,8 +17,8 @@ const ROOT = process.cwd();
 const here = (p) => resolve(ROOT, p);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-// Structured data (Organization + WebSite + this language's WebPage + the three services). Facts only:
-// add sameAs (social profile URLs) and a logo URL once they are confirmed.
+// Structured data (Organization + WebSite + this language's WebPage + the three services). Facts only.
+// Keep the Organization in step with pages/build.mjs (same @id, description, logo and sameAs).
 const ORG = `${SITE}/#organization`;
 function jsonLd(L) {
   return JSON.stringify({
@@ -30,7 +30,9 @@ function jsonLd(L) {
         name: 'Arfinity Studio',
         alternateName: ['Arfinity', 'آرفینیتی استودیو'],
         url: `${SITE}/brief/en`,
-        description: 'Arfinity Studio runs content engines for brands: short-form video for every platform, long-form YouTube edits and Meta ads management.',
+        logo: `${SITE}/logo.png`,
+        description: 'Arfinity Studio makes AI-assisted films, short-form video, YouTube edits and Meta ads for boutique hotels, hospitality and lifestyle brands.',
+        sameAs: ['https://www.instagram.com/arfinity.studio/', 'https://www.tiktok.com/@arfinity.studio'],
         knowsLanguage: LANGS.map((l) => l.code),
         contactPoint: {
           '@type': 'ContactPoint',

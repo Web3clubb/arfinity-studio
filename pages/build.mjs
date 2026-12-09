@@ -19,10 +19,17 @@ const pages = readdirSync(join(ROOT, 'pages/src')).filter((f) => f.endsWith('.ht
   return { ...JSON.parse(m[1]), body: raw.slice(m[0].length), src: f };
 });
 
+// Official social profiles (same handle everywhere). Shown in the footer with rel="me" and listed as sameAs.
+const SOCIAL = [
+  { name: 'Instagram', url: 'https://www.instagram.com/arfinity.studio/' },
+  { name: 'TikTok', url: 'https://www.tiktok.com/@arfinity.studio' },
+];
+
 const organization = {
   '@type': 'Organization', '@id': ORG, name: 'Arfinity Studio', alternateName: ['Arfinity', 'آرفینیتی استودیو'],
-  url: `${SITE}${BRIEF}`, logo: `${SITE}/apple-touch-icon.png`,
-  description: 'Arfinity Studio makes AI-assisted films, short-form video and Meta ads for boutique hotels, hospitality and lifestyle brands.',
+  url: `${SITE}${BRIEF}`, logo: `${SITE}/logo.png`,
+  description: 'Arfinity Studio makes AI-assisted films, short-form video, YouTube edits and Meta ads for boutique hotels, hospitality and lifestyle brands.',
+  sameAs: SOCIAL.map((x) => x.url),
   knowsLanguage: ['en', 'tr', 'fa'],
   contactPoint: { '@type': 'ContactPoint', contactType: 'sales', url: 'https://wa.me/905468779978', availableLanguage: ['English', 'Turkish', 'Persian'] },
 };
@@ -115,7 +122,7 @@ ${p.body.trim()}
   </main>`}
   <footer class="foot"><div class="wrap">
     <span>© ${new Date().getFullYear()} Arfinity Studio · AI-assisted films and content for hotels and lifestyle brands</span>
-    <span><a href="/hotels">For hotels</a> · <a href="/work/azure-house">Showcase</a> · <a href="/guides">Guides</a> · <a href="https://wa.me/905468779978">WhatsApp</a> · <a href="/privacy">Privacy</a></span>
+    <span><a href="/hotels">For hotels</a> · <a href="/work/azure-house">Showcase</a> · <a href="/guides">Guides</a> · ${SOCIAL.map((x) => `<a href="${x.url}" rel="me noopener">${x.name}</a>`).join(' · ')} · <a href="https://wa.me/905468779978">WhatsApp</a> · <a href="/privacy">Privacy</a></span>
   </div></footer>
 </body>
 </html>
