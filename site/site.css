@@ -1,0 +1,45 @@
+/* Shared style for the content pages (/hotels, /guides). The funnel (/brief) has its own. */
+@font-face { font-family: 'Bricolage'; src: url('/site/fonts/bricolage.woff2') format('woff2-variations'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'Instrument'; src: url('/site/fonts/instrument-sans.woff2') format('woff2-variations'); font-weight: 400 700; font-display: swap; }
+:root { --ink: #09090a; --ink-2: #131315; --line: rgba(241,236,226,.14); --bone: #f1ece2; --dim: rgba(241,236,226,.72); --orange: #ff5a1f; --wa: #25d366; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ink); color: var(--bone); font: 18px/1.65 'Instrument', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+a { color: var(--orange); text-underline-offset: 3px; }
+a:hover { color: #ff7b48; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 22px; }
+.top { border-bottom: 1px solid var(--line); }
+.top .wrap { max-width: 1040px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 16px; padding-bottom: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--bone); text-decoration: none; font: 700 19px/1 'Bricolage', sans-serif; }
+.brand svg { width: 40px; height: 20px; } .brand b { color: var(--orange); font-weight: 700; }
+.nav { display: flex; align-items: center; gap: 18px; font-size: 15px; }
+.nav a { color: var(--dim); text-decoration: none; } .nav a:hover, .nav a[aria-current] { color: var(--bone); }
+.btn { display: inline-block; background: var(--orange); color: var(--ink) !important; font-weight: 700; text-decoration: none; border-radius: 999px; padding: 12px 22px; }
+.btn:hover { background: #ff7b48; }
+.nav .btn { padding: 8px 16px; }
+.crumbs { font-size: 14px; color: var(--dim); margin: 28px 0 0; } .crumbs a { color: var(--dim); }
+h1, h2, h3 { font-family: 'Bricolage', 'Arial Narrow', sans-serif; line-height: 1.12; letter-spacing: -.015em; }
+h1 { font-size: clamp(36px, 6vw, 56px); font-weight: 800; margin: 18px 0 14px; }
+h2 { font-size: clamp(26px, 3.6vw, 34px); font-weight: 700; margin: 52px 0 12px; }
+h3 { font-size: 21px; font-weight: 700; margin: 30px 0 8px; }
+.lede { font-size: 21px; color: var(--dim); margin: 0 0 18px; }
+.meta { font-size: 14px; color: var(--dim); margin-bottom: 30px; }
+.answer { background: var(--ink-2); border: 1px solid var(--line); border-left: 3px solid var(--orange); border-radius: 12px; padding: 18px 22px; margin: 26px 0; }
+.answer p { margin: 0; }
+ul, ol { padding-left: 1.2em; } li { margin: 6px 0; }
+table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 16px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: 'Bricolage', sans-serif; font-weight: 700; color: var(--bone); background: var(--ink-2); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 18px 0; }
+.card { background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+.card h3 { margin-top: 0; }
+.card p { margin: 0; color: var(--dim); font-size: 16px; }
+a.card { color: var(--bone); text-decoration: none; display: block; } a.card:hover { border-color: var(--orange); }
+.cta { margin: 56px 0; padding: 28px; border-radius: 18px; background: radial-gradient(600px 300px at 90% 0%, rgba(255,90,31,.22), transparent 70%), var(--ink-2); border: 1px solid var(--line); }
+.cta h2 { margin-top: 0; } .cta p { color: var(--dim); }
+.note { font-size: 15px; color: var(--dim); }
+.sources { font-size: 15px; } .sources li { word-break: break-word; }
+.foot { border-top: 1px solid var(--line); margin-top: 60px; padding: 28px 0 40px; font-size: 14px; color: var(--dim); }
+.foot .wrap { max-width: 1040px; display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; }
+.foot a { color: var(--dim); }
+@media (max-width: 640px) { .nav a:not(.btn) { display: none; } body { font-size: 17px; } }

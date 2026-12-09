@@ -2,3 +2,5 @@
 funnel/
 # Old multi-section homepage, kept in the repo but not deployed while the funnel is the only page online
 legacy/
+# Content page sources (built with: node pages/build.mjs)
+pages/
