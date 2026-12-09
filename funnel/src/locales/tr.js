@@ -5,10 +5,11 @@ export default {
   num: (s) => String(s),
 
   html: {
-    title: 'Arfinity Studio — İçerik Motoru',
-    description: 'Arfinity Studio içerik motorunuzu çalıştırır: her platform için kısa videolar, uzun YouTube kurguları ve Meta reklam yönetimi. 60 saniyelik brifi doldurun, paketinizi WhatsApp’tan alın.',
-    ogTitle: 'Arfinity Studio — İçerik Motoru',
+    title: 'Arfinity Studio — Markalar İçin Video ve İçerik Motoru',
+    description: 'Reels ve TikTok videoları, uzun YouTube kurguları ve Meta reklamları tek bir içerik motorunda. 60 saniyelik brifi doldurun, paketiniz WhatsApp’tan gelsin.',
+    ogTitle: 'Arfinity Studio — Markalar İçin Video ve İçerik Motoru',
     ogDesc: 'Her platform için kısa videolar, uzun YouTube kurguları ve Meta reklamları — hiç durmayan tek bir motor. 60 saniyelik brifi doldurun.',
+    ogImageAlt: 'Arfinity Studio — Kısa videolar, uzun YouTube kurguları ve Meta reklamları.',
     ogLocale: 'tr_TR',
     soundOff: 'Ses için dokunun',
     soundOn: 'Ses açık',

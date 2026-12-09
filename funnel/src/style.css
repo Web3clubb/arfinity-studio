@@ -368,6 +368,7 @@ body:not([data-stage='intro']) #sound .s-label { display: none; }
 
 .nojs { position: fixed; inset: 0; z-index: 99; display: grid; place-content: center; text-align: center; background: var(--ink); padding: 24px; }
 .nojs a { color: var(--wa); }
+.nojs-title { font-size: 2em; font-weight: 700; margin: 0 0 .4em; }
 
 /* ── Responsive ────────────────────────────────────────────────────────── */
 @media (max-width: 820px) {

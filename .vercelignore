@@ -1,4 +1,4 @@
-# Funnel source (built with: cd funnel && npm ci && npm run build, then copy dist/<lang>/index.html to brief/<lang>.html)
+# Funnel source (built with: cd funnel && npm ci && npm run build, then copy dist/<lang>/index.html to brief/<lang>.html and dist/<lang>/fonts/* to fonts/)
 funnel/
 # Old multi-section homepage, kept in the repo but not deployed while the funnel is the only page online
 legacy/

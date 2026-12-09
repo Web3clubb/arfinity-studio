@@ -52,6 +52,8 @@ export default function middleware(request) {
   }
   url.searchParams.delete('lang');
   url.pathname = `/brief/${res.lang}`;
+  // the bare domain goes straight to www (one hop; vercel.json 308-redirects every other path)
+  if (url.hostname === 'arfinity.studio') url.hostname = 'www.arfinity.studio';
   return new Response(null, {
     status: 307,
     headers: { location: url.toString(), 'cache-control': 'private, no-store', vary: 'accept-language, cookie' },

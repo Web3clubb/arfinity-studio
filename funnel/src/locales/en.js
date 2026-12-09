@@ -6,10 +6,11 @@ export default {
   num: (s) => String(s),
 
   html: {
-    title: 'Arfinity Studio — The Content Engine',
-    description: 'Arfinity Studio runs your content engine: short-form for every platform, long-form YouTube edits and Meta ads management. Take the 60-second brief and get your package on WhatsApp.',
-    ogTitle: 'Arfinity Studio — The Content Engine',
+    title: 'Arfinity Studio — AI Video & Content Engine for Brands',
+    description: 'Reels, TikToks and Shorts, long-form YouTube edits and Meta ads, run as one content engine. Take the 60-second brief and get your package on WhatsApp.',
+    ogTitle: 'Arfinity Studio — AI Video & Content Engine for Brands',
     ogDesc: 'Short-form for every platform, long-form YouTube edits and Meta ads — one engine that never stops. Take the 60-second brief.',
+    ogImageAlt: 'Arfinity Studio — You need an engine. Short-form, long-form YouTube and Meta ads.',
     ogLocale: 'en_US',
     soundOff: 'Tap for sound',
     soundOn: 'Sound on',

@@ -89,7 +89,9 @@ Without Supabase variables, the form shows a clear "not configured" message on l
 Source lives in `funnel/` (Vite). Rebuild after editing it:
 
     cd funnel && npm ci && npm run build
-    for l in en tr fa; do cp dist/$l/index.html ../brief/$l.html; done
+    for l in en tr fa; do cp dist/$l/index.html ../brief/$l.html; cp -f dist/$l/fonts/*.woff2 ../fonts/; done
+
+Fonts are the only files not inlined: they go to `/fonts/` with hashed names and a one-year cache. Share images are in `/og/` (1200 × 630, one per language); the favicon files are `/favicon.ico` and `/apple-touch-icon.png`. `arfinity.studio` redirects to `www.arfinity.studio` (308, in `vercel.json`).
 
 Production environment variables it uses (in addition to the ones above):
 
