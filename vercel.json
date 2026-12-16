@@ -11,6 +11,11 @@
       ],
       "destination": "https://www.arfinity.studio/:path*",
       "permanent": true
+    },
+    {
+      "source": "/yasaman",
+      "destination": "/portfolio",
+      "permanent": false
     }
   ],
   "headers": [
