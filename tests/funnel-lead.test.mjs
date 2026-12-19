@@ -216,3 +216,53 @@ test('language: whitelisted, stored, and shown in the alerts with a reply-in hin
   await handler(req(payload('quiz_complete', { lang: 'tr' })), fakeRes());
   assert.equal(row.lang, 'tr');
 });
+
+test('instagram: handle is cleaned from @name, name or a profile link', async () => {
+  const { cleanHandle } = await import('../api/_lib/funnel.mjs');
+  assert.equal(cleanHandle('@Maison.Noor'), 'maison.noor');
+  assert.equal(cleanHandle('https://www.instagram.com/maison_noor/?hl=en'), 'maison_noor');
+  assert.equal(cleanHandle('instagram.com/abc'), 'abc');
+  assert.equal(cleanHandle('  @@x y<z>  '), 'xyz');
+  assert.equal(cleanHandle(''), null);
+  assert.equal(cleanHandle('@@@'), null);
+  assert.equal(cleanHandle('a'.repeat(40)).length, 30);
+});
+
+test('instagram: stored in its own column and shown in the email and Telegram', async () => {
+  const calls = [];
+  globalThis.fetch = async (url, opts = {}) => { calls.push([String(url), opts]); return new Response(JSON.stringify([{ id: LEAD }]), { status: 201 }); };
+  const body = payload('quiz_complete', { answers: { business: 'ecom', needs: ['short'], goal: 'sales', volume: 'steady', instagram: '@Maison.Noor', brand: 'Maison Noor' } });
+  const res = fakeRes();
+  await handler(req(body), res);
+  const row = JSON.parse(calls[0][1].body);
+  assert.equal(row.instagram, 'maison.noor');
+  assert.equal(row.name, null);
+  const ev = parseFunnelEvent(body);
+  const mail = renderFunnelEmail(ev, { id: LEAD });
+  assert.match(mail.text, /Instagram: @maison\.noor · https:\/\/www\.instagram\.com\/maison\.noor\//);
+  assert.match(mail.subject, /@maison\.noor/);
+  assert.match(renderTelegram(ev), /<a href="https:\/\/www\.instagram\.com\/maison\.noor\/">@maison\.noor<\/a>/);
+});
+
+test('instagram: no column yet → lead is still saved, username goes in notes', async () => {
+  const bodies = [];
+  globalThis.fetch = async (url, opts = {}) => {
+    const b = JSON.parse(opts.body);
+    bodies.push(b);
+    if ('instagram' in b) return new Response('{"code":"PGRST204"}', { status: 400 });
+    return new Response(JSON.stringify([{ id: LEAD }]), { status: 201 });
+  };
+  const res = fakeRes();
+  await handler(req(payload('quiz_complete', { answers: { business: 'ecom', needs: ['short'], instagram: 'maison.noor' } })), res);
+  assert.equal(JSON.parse(res.body).id, LEAD);
+  assert.equal(bodies.length, 2);
+  assert.equal(bodies[1].notes, 'Instagram: @maison.noor');
+  assert.equal('instagram' in bodies[1], false);
+});
+
+test('instagram: an empty handle sends no instagram key (works before and after the column exists)', async () => {
+  const bodies = [];
+  globalThis.fetch = async (url, opts = {}) => { bodies.push(JSON.parse(opts.body)); return new Response(JSON.stringify([{ id: LEAD }]), { status: 201 }); };
+  await handler(req(payload('quiz_complete')), fakeRes());
+  assert.equal('instagram' in bodies[0], false);
+});

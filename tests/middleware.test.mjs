@@ -2,16 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import middleware, { pickLang } from '../middleware.js';
 
-test('pickLang: param > cookie > browser > country > en', () => {
+test('pickLang: param > cookie > English (browser language and IP country are ignored)', () => {
   assert.equal(pickLang({ param: 'fa', cookie: 'tr', acceptLanguage: 'en' }).lang, 'fa');
   assert.equal(pickLang({ cookie: 'tr', acceptLanguage: 'fa-IR' }).lang, 'tr');
-  assert.equal(pickLang({ acceptLanguage: 'fa-IR,fa;q=0.9,en;q=0.8', country: 'TR' }).lang, 'fa');
-  assert.equal(pickLang({ acceptLanguage: 'tr-TR,tr;q=0.9', country: 'DE' }).lang, 'tr');
-  assert.equal(pickLang({ acceptLanguage: 'en-US,en;q=0.9', country: 'TR' }).lang, 'tr');
-  assert.equal(pickLang({ acceptLanguage: 'de-DE', country: 'TR' }).lang, 'en');
-  assert.equal(pickLang({ acceptLanguage: 'en-US', country: 'IR' }).lang, 'fa');
-  assert.equal(pickLang({ acceptLanguage: 'en-GB', country: 'GB' }).lang, 'en');
-  assert.equal(pickLang({}).lang, 'en');
+  assert.equal(pickLang({ acceptLanguage: 'fa-IR,fa;q=0.9,en;q=0.8', country: 'TR' }).lang, 'en');
+  assert.equal(pickLang({ acceptLanguage: 'tr-TR,tr;q=0.9', country: 'TR' }).lang, 'en');
+  assert.equal(pickLang({ acceptLanguage: 'en-US,en;q=0.9', country: 'TR' }).lang, 'en');
+  assert.equal(pickLang({ acceptLanguage: 'en-US', country: 'IR' }).lang, 'en');
+  assert.deepEqual(pickLang({}), { lang: 'en', by: 'default' });
 });
 
 test('middleware: 307 to /brief/<lang>, keeps UTMs, drops lang', () => {
@@ -22,8 +20,10 @@ test('middleware: 307 to /brief/<lang>, keeps UTMs, drops lang', () => {
   assert.equal(loc.searchParams.get('utm_source'), 'facebook');
   assert.equal(loc.searchParams.get('fbclid'), 'abc');
   assert.equal(loc.searchParams.has('lang'), false);
-  const res2 = middleware(new Request('https://www.arfinity.studio/brief', { headers: { 'x-vercel-ip-country': 'IR', cookie: 'a=1' } }));
-  assert.equal(new URL(res2.headers.get('location')).pathname, '/brief/fa');
+  const res2 = middleware(new Request('https://www.arfinity.studio/brief', { headers: { 'x-vercel-ip-country': 'TR', 'accept-language': 'tr-TR', cookie: 'a=1' } }));
+  assert.equal(new URL(res2.headers.get('location')).pathname, '/brief/en');
+  const res3 = middleware(new Request('https://www.arfinity.studio/brief', { headers: { 'x-vercel-ip-country': 'TR', cookie: 'arf_lang=tr' } }));
+  assert.equal(new URL(res3.headers.get('location')).pathname, '/brief/tr');
 });
 
 test('middleware: debug mode reports instead of redirecting', async () => {
@@ -36,7 +36,7 @@ test('middleware: bare domain is sent to www in the same redirect', () => {
   const res = middleware(new Request('https://arfinity.studio/?utm_source=ig', { headers: { 'accept-language': 'tr-TR' } }));
   const loc = new URL(res.headers.get('location'));
   assert.equal(loc.host, 'www.arfinity.studio');
-  assert.equal(loc.pathname, '/brief/tr');
+  assert.equal(loc.pathname, '/brief/en');
   assert.equal(loc.searchParams.get('utm_source'), 'ig');
 });
 

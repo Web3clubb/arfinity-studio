@@ -19,20 +19,11 @@
     @keyframes in { to { opacity: 1; } }
   </style>
   <script>
-    // Fallback for when the edge middleware did not redirect: pick the funnel language in the browser.
+    // Fallback for when the edge middleware did not redirect: ?lang= or a remembered choice, else English.
     (function () {
       var L = ['en', 'tr', 'fa'], q = new URLSearchParams(location.search), lang = (q.get('lang') || '').slice(0, 2).toLowerCase();
       try { if (L.indexOf(lang) < 0) lang = localStorage.getItem('arf_lang') || ''; } catch (e) {}
-      if (L.indexOf(lang) < 0) {
-        var langs = (navigator.languages || [navigator.language || '']).slice(0, 3).map(function (x) { return String(x).toLowerCase().split('-')[0]; });
-        var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-        for (var i = 0; i < langs.length && L.indexOf(lang) < 0; i++) {
-          if (langs[i] === 'fa' || langs[i] === 'prs') lang = 'fa';
-          else if (langs[i] === 'tr') lang = 'tr';
-          else if (langs[i] === 'en') break;
-        }
-        if (L.indexOf(lang) < 0) lang = /Tehran|Kabul|Dushanbe/.test(tz) ? 'fa' : /Istanbul|Nicosia|Famagusta/.test(tz) && (!langs[0] || langs[0] === 'en' || langs[0] === 'tr') ? 'tr' : 'en';
-      }
+      if (L.indexOf(lang) < 0) lang = 'en'; // English unless the visitor picked a language
       q.delete('lang');
       var s = q.toString();
       location.replace('/brief/' + lang + (s ? '?' + s : '') + location.hash);

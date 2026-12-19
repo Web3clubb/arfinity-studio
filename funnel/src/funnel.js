@@ -1,7 +1,7 @@
 // Quiz → "building your engine" scan → package result → WhatsApp.
 import gsap from 'gsap';
 import { recommend } from './config.js';
-import { setUserName, attribution } from './track.js';
+import { attribution } from './track.js';
 import { L, LANG, RTL, langSwitchHTML, wireLangSwitch } from './i18n.js';
 
 const I = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -28,6 +28,11 @@ const WA = '<svg viewBox="0 0 24 24" aria-hidden="true" class="wa-ico"><path d="
 const pad = (n) => L.num(String(n).padStart(2, '0'));
 const U = L.ui;
 const DIRX = RTL ? -1 : 1; // mirror the 3D framing and slide-ins for right-to-left
+// Instagram username from whatever was typed or pasted: @name, name, or an instagram.com link.
+export const cleanHandle = (s) => String(s || '').trim()
+  .replace(/^(https?:\/\/)?(www\.)?(instagram\.com|instagr\.am)\//i, '')
+  .replace(/[/?#].*$/, '').replace(/^@+/, '')
+  .replace(/[^A-Za-z0-9._]/g, '').toLowerCase().slice(0, 30);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const PLATFORMS = U.platforms;
@@ -47,7 +52,7 @@ export function createFunnel({ engine, audio, config, track, setStage, flash }) 
   progEl.innerHTML = steps.map(() => '<i><b></b></i>').join('');
   const segs = [...progEl.children];
 
-  const answers = { business: null, needs: [], goal: null, volume: null, name: '', brand: '' };
+  const answers = { business: null, needs: [], goal: null, volume: null, instagram: '', brand: '' };
   let step = 0;
   let busy = false;
   let autoT = 0;
@@ -115,7 +120,7 @@ export function createFunnel({ engine, audio, config, track, setStage, flash }) 
       <p class="q-hint">${esc(s.hint)}</p>
       <label class="q-field">
         <span class="sr">${esc(s.title)}</span>
-        <input id="qName" type="text" dir="auto" maxlength="40" autocomplete="given-name" placeholder="${esc(s.placeholder || '')}" value="${esc(answers.name)}">
+        <input id="qName" type="text" dir="ltr" maxlength="80" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" placeholder="${esc(s.placeholder || '')}" value="${esc(answers.instagram ? `@${answers.instagram}` : '')}">
         <span class="q-field-line"></span>
       </label>
       <label class="q-field q-field--sm">
@@ -153,14 +158,14 @@ export function createFunnel({ engine, audio, config, track, setStage, flash }) 
     el.querySelectorAll('.opt').forEach((b) => b.addEventListener('click', () => choose(b.dataset.id)));
     const input = el.querySelector('#qName');
     if (input) {
-      input.addEventListener('input', () => { answers.name = input.value; });
+      input.addEventListener('input', () => { answers.instagram = input.value; });
       const brandIn = el.querySelector('#qBrand');
       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (brandIn && !brandIn.value) brandIn.focus(); else next(); } });
       if (brandIn) {
         brandIn.addEventListener('input', () => { answers.brand = brandIn.value; });
         brandIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); next(); } });
       }
-      el.querySelector('#qSkipName').addEventListener('click', () => { answers.name = ''; answers.brand = ''; next(); });
+      el.querySelector('#qSkipName').addEventListener('click', () => { answers.instagram = ''; answers.brand = ''; next(); });
       if (matchMedia('(pointer: fine)').matches) setTimeout(() => input.focus({ preventScroll: true }), 450);
     }
     updateNext();
@@ -219,7 +224,7 @@ export function createFunnel({ engine, audio, config, track, setStage, flash }) 
     if (s.type === 'multi' && !answers[s.id].length) return;
     if (s.type === 'single' && !answers[s.id]) return;
     if (s.type === 'text') {
-      answers.name = answers.name.replace(/[^\p{L}\p{M}\s'.\u200c-]/gu, '').trim().slice(0, 40);
+      answers.instagram = cleanHandle(answers.instagram);
       answers.brand = answers.brand.replace(/[^\p{L}\p{M}\p{N}\s@&'.\u200c_-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 60);
     }
     track('quiz_step', { step: step + 1, question: s.id });
@@ -287,7 +292,6 @@ export function createFunnel({ engine, audio, config, track, setStage, flash }) 
   async function finish() {
     busy = true;
     recId = recommend(answers);
-    setUserName(answers.name);
     track('quiz_complete', { package: recId, business: answers.business || '', goal: answers.goal || '', volume: answers.volume || '' });
     sendLead('quiz_complete', recId);
     await scan();
@@ -303,7 +307,7 @@ export function createFunnel({ engine, audio, config, track, setStage, flash }) 
     const M = L.msg;
     const needs = answers.needs.map((n) => label('needs', n)).join(LANG === 'fa' ? '، ' : ', ');
     return [
-      M.hi(config.brand, answers.name, answers.brand),
+      M.hi(config.brand, answers.instagram ? `@${answers.instagram}` : '', answers.brand),
       M.interested(pk.name),
       '',
       `• ${M.business}: ${label('business', answers.business) || '—'}`,
@@ -332,7 +336,7 @@ export function createFunnel({ engine, audio, config, track, setStage, flash }) 
     resultEl.innerHTML = `
       <div class="r-wrap">
         <article class="r-card" aria-labelledby="rName">
-          <h2 class="kicker mono"><i class="live"></i>${esc(U.engineReady)}${answers.name ? ` · ${esc(answers.name)}` : ''}<span class="k-long">&nbsp;${esc(U.matchIn)}</span></h2>
+          <h2 class="kicker mono"><i class="live"></i>${esc(U.engineReady)}${answers.instagram ? ` · <span dir="ltr">@${esc(answers.instagram)}</span>` : ''}<span class="k-long">&nbsp;${esc(U.matchIn)}</span></h2>
           <div class="r-tabs" role="tablist" aria-label="${esc(U.packagesAria)}">
             ${pk.map((p) => `<button type="button" role="tab" class="r-tab" data-id="${p.id}" aria-selected="false"><span lang="en">${esc(p.name)}</span>${p.id === id ? `<em>${esc(U.best)}</em>` : ''}</button>`).join('')}
           </div>
@@ -412,7 +416,7 @@ export function createFunnel({ engine, audio, config, track, setStage, flash }) 
   }
 
   function restart() {
-    Object.assign(answers, { business: null, needs: [], goal: null, volume: null, name: '', brand: '' });
+    Object.assign(answers, { business: null, needs: [], goal: null, volume: null, instagram: '', brand: '' });
     leadId = '';
     step = 0;
     audio.setEnergy(0.6);
@@ -432,7 +436,7 @@ export function createFunnel({ engine, audio, config, track, setStage, flash }) 
         needs: answers.needs.slice(),
         goal: answers.goal || '',
         volume: answers.volume || '',
-        name: answers.name || '',
+        instagram: answers.instagram || '',
         brand: answers.brand || '',
       },
       attribution: attribution(),
@@ -458,7 +462,7 @@ export function createFunnel({ engine, audio, config, track, setStage, flash }) 
       const body = new URLSearchParams({
         event,
         package: pkgId || '',
-        name: answers.name || '',
+        instagram: answers.instagram ? `@${answers.instagram}` : '',
         brand: answers.brand || '',
         business: label('business', answers.business),
         needs: answers.needs.map((n) => label('needs', n)).join(', '),

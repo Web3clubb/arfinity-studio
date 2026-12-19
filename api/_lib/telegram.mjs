@@ -93,7 +93,8 @@ export function renderTelegram(ev, { id } = {}) {
   if (a.brand && /^@[A-Za-z0-9._]{1,30}$/.test(a.brand)) {
     brand = `<a href="https://www.instagram.com/${esc(a.brand.slice(1))}">${esc(a.brand)}</a>`;
   }
-  const who = [a.name ? `<b>${esc(a.name)}</b>` : '<b>New visitor</b>', brand].filter(Boolean).join(' · ');
+  const ig = a.instagram ? `<a href="https://www.instagram.com/${esc(a.instagram)}/">@${esc(a.instagram)}</a>` : '';
+  const who = [ig || (a.name ? `<b>${esc(a.name)}</b>` : '<b>New visitor</b>'), ig && a.name ? esc(a.name) : '', brand].filter(Boolean).join(' · ');
   const ad = [ev.utm.utm_campaign, ev.utm.utm_content].filter(Boolean).join(' / ');
   const source = [ev.utm.utm_source, ev.utm.utm_medium].filter(Boolean).join(' / ') || (ev.utm.fbclid ? 'facebook' : 'direct / organic');
   const hints = replyHints(ev);

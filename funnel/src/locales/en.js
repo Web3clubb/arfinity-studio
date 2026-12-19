@@ -83,10 +83,10 @@ export default {
     },
     name: {
       kicker: 'Last step', title: 'Who are we talking to?',
-      hint: 'Both optional — they go in your WhatsApp message so we can look you up and reply with real ideas.',
-      placeholder: 'Your first name',
-      placeholder2: 'Business name or @instagram',
-      brandAria: 'Business name or Instagram',
+      hint: 'Both optional — we look at your Instagram before we reply, so our ideas fit your brand.',
+      placeholder: 'Your Instagram username',
+      placeholder2: 'Business name',
+      brandAria: 'Business name',
       skip: 'Skip — show my package',
       build: 'Build my package',
     },
@@ -157,8 +157,8 @@ export default {
 
   // The WhatsApp message the visitor sends you, in their own language.
   msg: {
-    hi: (brand, name, biz) => {
-      const who = name ? ` I'm ${name}${biz ? ` from ${biz}` : ''}.` : biz ? ` This is ${biz}.` : '';
+    hi: (brand, ig, biz) => {
+      const who = ig ? ` This is ${ig}${biz ? ` (${biz})` : ''} on Instagram.` : biz ? ` This is ${biz}.` : '';
       return `Hi ${brand}! 👋${who}`;
     },
     interested: (p) => `I just finished your brief and I'm interested in the *${p}* package.`,

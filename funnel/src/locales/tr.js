@@ -82,10 +82,10 @@ export default {
     },
     name: {
       kicker: 'Son adım', title: 'Kiminle konuşuyoruz?',
-      hint: 'İkisi de isteğe bağlı — WhatsApp mesajınıza eklenir; böylece sizi inceleyip gerçek fikirlerle dönebiliriz.',
-      placeholder: 'Adınız',
-      placeholder2: 'İşletme adı veya @instagram',
-      brandAria: 'İşletme adı veya Instagram',
+      hint: 'İkisi de isteğe bağlı — yanıt vermeden önce Instagram hesabınıza bakarız; fikirlerimiz markanıza uyar.',
+      placeholder: 'Instagram kullanıcı adınız',
+      placeholder2: 'İşletme adı',
+      brandAria: 'İşletme adı',
       skip: 'Atla — paketimi göster',
       build: 'Paketimi oluştur',
     },
@@ -155,8 +155,8 @@ export default {
   },
 
   msg: {
-    hi: (brand, name, biz) => {
-      const who = name ? ` Ben ${name}${biz ? ` (${biz})` : ''}.` : biz ? ` ${biz} adına yazıyorum.` : '';
+    hi: (brand, ig, biz) => {
+      const who = ig ? ` Instagram'da ${ig}${biz ? ` (${biz})` : ''} olarak yazıyorum.` : biz ? ` ${biz} adına yazıyorum.` : '';
       return `Merhaba ${brand}! 👋${who}`;
     },
     interested: (p) => `Brifinizi doldurdum, *${p}* paketiyle ilgileniyorum.`,

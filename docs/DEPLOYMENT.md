@@ -110,12 +110,13 @@ Every WhatsApp tap sends a Telegram alert and an email (Resend) with reply hints
 
 The funnel is the only page online. `/` and `/brief` are sent to `/brief/en`, `/brief/tr` or `/brief/fa`
 by `middleware.js`: `?lang=` first, then the visitor's own choice (cookie `arf_lang`, set by the
-EN / TR / فا switch), then their browser language, then their IP country (Turkey → tr, Iran /
-Afghanistan / Tajikistan → fa), else English. UTMs and fbclid are kept. `index.html` and `brief.html`
+EN / TR / فا switch), else English. Browser language and IP country are not used, so everyone
+starts in English. UTMs and fbclid are kept. `index.html` and `brief.html`
 are a browser-side fallback doing the same. Check what a visitor gets: `/?__lang_debug`.
 
 For ads, link straight to the language: `https://www.arfinity.studio/brief/tr?utm_source=facebook&...`.
 Every lead row has `lang`, and the Telegram/email alert says which language to reply in.
+The last quiz step asks for the visitor's Instagram username (column `instagram`, stored without @) and an optional business name.
 Words live in `funnel/src/locales/{en,tr,fa}.js`. The old homepage is in `legacy/` (not deployed).
 
 ## Running costs (all free tiers)

@@ -14,6 +14,15 @@ const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'ut
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const VID_RE = /^[A-Za-z0-9-]{6,64}$/;
 
+/** Instagram username from "@name", "name" or an instagram.com link; null when nothing usable. */
+export function cleanHandle(value) {
+  const h = String(value ?? '').trim()
+    .replace(/^(https?:\/\/)?(www\.)?(instagram\.com|instagr\.am)\//i, '')
+    .replace(/[/?#].*$/, '').replace(/^@+/, '')
+    .replace(/[^A-Za-z0-9._]/g, '').toLowerCase().slice(0, 30);
+  return h || null;
+}
+
 const pickId = (group, v) => (Object.prototype.hasOwnProperty.call(LABELS[group], v) ? v : null);
 
 /** Cleans the browser payload. Unknown values become null; never throws. */
@@ -44,7 +53,8 @@ export function parseFunnelEvent(body) {
       needs,
       goal: pickId('goal', a.goal),
       volume: pickId('volume', a.volume),
-      name: cleanLine(a.name, 60) || null,
+      name: cleanLine(a.name, 60) || null, // older cached pages still send a first name
+      instagram: cleanHandle(a.instagram),
       brand: cleanLine(a.brand, 80) || null,
     },
     utm,
@@ -73,24 +83,28 @@ async function sb(config, path, { method = 'GET', body, prefer } = {}) {
 }
 
 export async function insertFunnelLead(config, ev) {
-  const rows = await sb(config, 'funnel_leads?select=id', {
-    method: 'POST',
-    prefer: 'return=representation',
-    body: {
-      visitor_id: ev.visitorId,
-      name: ev.answers.name,
-      brand: ev.answers.brand,
-      business: ev.answers.business,
-      needs: ev.answers.needs,
-      goal: ev.answers.goal,
-      volume: ev.answers.volume,
-      recommended_package: ev.pkg,
-      lang: ev.lang,
-      ...ev.utm,
-      page: ev.page,
-    },
-  });
-  return rows?.[0]?.id || null;
+  const body = {
+    visitor_id: ev.visitorId,
+    name: ev.answers.name,
+    brand: ev.answers.brand,
+    business: ev.answers.business,
+    needs: ev.answers.needs,
+    goal: ev.answers.goal,
+    volume: ev.answers.volume,
+    recommended_package: ev.pkg,
+    lang: ev.lang,
+    ...ev.utm,
+    page: ev.page,
+  };
+  const insert = (b) => sb(config, 'funnel_leads?select=id', { method: 'POST', prefer: 'return=representation', body: b });
+  if (!ev.answers.instagram) return (await insert(body))?.[0]?.id || null;
+  try {
+    return (await insert({ ...body, instagram: ev.answers.instagram }))?.[0]?.id || null;
+  } catch (err) {
+    // the instagram column is not there yet: keep the lead, with the username in notes
+    if (err?.status !== 400) throw err;
+    return (await insert({ ...body, notes: `Instagram: @${ev.answers.instagram}` }))?.[0]?.id || null;
+  }
 }
 
 export async function patchFunnelLead(config, id, fields) {
@@ -112,7 +126,7 @@ export function replyHints(ev) {
   if (goalHint) hints.push(goalHint);
   if (needs.includes('ads')) hints.push('Ask for their monthly ad budget and whether a Meta Pixel / ad account already exists.');
   if (needs.includes('long')) hints.push('Ask for their YouTube channel link and how often they record.');
-  if (needs.includes('short') && !needs.includes('long')) hints.push('Ask whether they film themselves or need footage sourced; ask for their IG/TikTok handle.');
+  if (needs.includes('short') && !needs.includes('long')) hints.push(`Ask whether they film themselves or need footage sourced${ev.answers.instagram ? '' : '; ask for their IG/TikTok handle'}.`);
   if (needs.includes('unsure') || needs.length === 0) hints.push('They want guidance: ask 2 questions (who buys from you, where do they hang out) and recommend.');
   if (volume === 'unsure') hints.push('Volume undecided: anchor on the recommended package, offer one tier down as the safe start.');
   if (volume === 'scale') hints.push('High volume: offer a 3-month commitment for a better monthly rate.');
@@ -128,13 +142,14 @@ const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').
 
 export function renderFunnelEmail(ev, { id } = {}) {
   const L = LABELS;
-  const who = [ev.answers.name, ev.answers.brand].filter(Boolean).join(' · ') || 'A visitor';
+  const who = [ev.answers.instagram && `@${ev.answers.instagram}`, ev.answers.name, ev.answers.brand].filter(Boolean).join(' · ') || 'A visitor';
   const pkg = L.package[ev.pkg] || '—';
   const ad = [ev.utm.utm_campaign, ev.utm.utm_content].filter(Boolean).join(' / ');
   const source = [ev.utm.utm_source, ev.utm.utm_medium].filter(Boolean).join(' / ') || (ev.utm.fbclid ? 'facebook (fbclid)' : 'direct / organic');
   const rows = [
-    ['Name', ev.answers.name || '— (skipped)'],
-    ['Business name / Instagram', ev.answers.brand || '—'],
+    ['Instagram', ev.answers.instagram ? `@${ev.answers.instagram} · https://www.instagram.com/${ev.answers.instagram}/` : '— (skipped)'],
+    ...(ev.answers.name ? [['Name', ev.answers.name]] : []),
+    ['Business name', ev.answers.brand || '—'],
     ['Package they chose', pkg],
     ['Language — reply in', L.lang[ev.lang] || '🇬🇧 English'],
     ['Business', L.business[ev.answers.business] || '—'],
