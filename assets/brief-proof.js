@@ -84,9 +84,8 @@
     '.arf-clip video{opacity:0;transition:opacity .6s}',
     '.arf-clip.is-live video{opacity:1}',
     '.arf-clip__tag{position:absolute;top:7px;inset-inline-start:7px;z-index:2;font-family:var(--f-mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;padding:4px 6px;border-radius:5px;background:rgba(9,9,10,.72);color:var(--bone);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}',
-    '.arf-clip__cap{position:absolute;inset-inline:0;bottom:0;z-index:2;padding:22px 8px 7px;font-size:11px;line-height:1.25;color:var(--bone);text-align:start;background:linear-gradient(180deg,rgba(9,9,10,0),rgba(9,9,10,.82))}',
-    '.arf-clip__pl{position:absolute;top:7px;inset-inline-end:7px;z-index:2;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(9,9,10,.6)}',
-    '.arf-clip__pl svg{width:11px;height:11px;fill:var(--bone)}',
+    '.arf-clip__cap{position:absolute;inset-inline:0;bottom:0;z-index:2;display:flex;align-items:center;gap:5px;padding:22px 8px 8px;font-size:11px;line-height:1.25;color:var(--bone);text-align:start;background:linear-gradient(180deg,rgba(9,9,10,0),rgba(9,9,10,.85))}',
+    '.arf-clip__cap svg{flex:none;width:10px;height:10px;fill:var(--orange)}',
     '.arf-trust{position:relative;z-index:2;margin:clamp(10px,2vh,18px) 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:13px;line-height:1.5;color:var(--dim)}',
     '.arf-trust p{margin:0 0 6px}',
     '.arf-trust b{color:var(--bone);font-weight:600}',
@@ -96,7 +95,7 @@
     '.arf-trust span{color:var(--faint)}',
     /* wide screens: the reels sit in the open space on the right, over the 3D ribbon */
     '@media (min-width:1180px){',
-    '.arf-proof{position:fixed;z-index:6;top:50%;inset-inline-end:clamp(24px,4vw,72px);transform:translateY(-50%);width:clamp(330px,26vw,420px);margin:0;padding:18px;border-radius:16px;background:rgba(9,9,10,.6);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}',
+    '.arf-proof{position:fixed;z-index:6;top:50%;inset-inline-end:clamp(24px,4vw,72px);transform:translateY(-50%);width:clamp(360px,30vw,480px);margin:0;padding:18px;border-radius:16px;background:rgba(9,9,10,.6);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}',
     '.arf-proof__row{max-width:none}',
     '}',
     '@media (max-height:640px) and (min-width:1180px){.arf-proof__s{display:none}}',
@@ -130,8 +129,7 @@
         '<img src="' + base + '.webp" alt="" width="' + c.w + '" height="' + c.h + '" loading="lazy" decoding="async">' +
         '<video muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>' +
         '<span class="arf-clip__tag">' + esc(L.tag) + '</span>' +
-        '<span class="arf-clip__pl">' + PLAY + '</span>' +
-        '<span class="arf-clip__cap">' + esc(L.clips[i]) + '</span></button>';
+        '<span class="arf-clip__cap">' + PLAY + '<span>' + esc(L.clips[i]) + '</span></span></button>';
     }).join('') + '</div>';
   top.insertAdjacentElement('afterend', proof);
 
