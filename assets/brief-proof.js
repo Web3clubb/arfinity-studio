@@ -5,9 +5,12 @@
 (function () {
   'use strict';
   var V = '';
+  // wide: a landscape clip shown full width above the row of vertical Reels.
+  // Mia and the walkthrough wait for her files (web versions from her video session).
   var CLIPS = [
+    { id: 'azure-walkthrough', w: 1280, h: 720, wide: true },
+    { id: 'mia-hotel-guest', w: 540, h: 960 },
     { id: 'reel-blue-door', w: 540, h: 960 },
-    { id: 'reel-guest-view', w: 540, h: 960 },
     { id: 'reel-rooftop-night', w: 540, h: 960 },
   ];
   var T = {
@@ -16,7 +19,7 @@
       title: 'The Azure House',
       sub: 'A guesthouse in old Tbilisi that does not exist. Rooms, Reels and guest moments, all made with AI.',
       tag: 'AI concept',
-      clips: ['Blue door arrival', 'Terrace walk', 'Rooftop at night'],
+      clips: ['Walkthrough', 'Mia, the guest', 'Blue door arrival', 'Rooftop at night'],
       play: 'Play',
       close: 'Close',
       trust: 'Arfinity Studio makes AI video for hotels, real estate and hospitality brands.',
@@ -28,7 +31,7 @@
       title: 'The Azure House',
       sub: 'Eski Tiflis’te aslında var olmayan bir misafirhane. Odalar, Reels ve misafir anları, hepsi yapay zekâ ile.',
       tag: 'AI konsept',
-      clips: ['Mavi kapıda karşılama', 'Terasta yürüyüş', 'Gece çatı katı'],
+      clips: ['Mekân turu', 'Misafir Mia', 'Mavi kapıda karşılama', 'Gece çatı katı'],
       play: 'Oynat',
       close: 'Kapat',
       trust: 'Arfinity Studio; oteller, gayrimenkul ve konaklama markaları için yapay zekâ ile video üretir.',
@@ -40,7 +43,7 @@
       title: 'The Azure House',
       sub: 'یک مهمان‌خانه در تفلیس قدیم که وجود ندارد. اتاق‌ها، ریلزها و لحظه‌های مهمان، همه با هوش مصنوعی.',
       tag: 'کانسپت AI',
-      clips: ['ورود از درِ آبی', 'قدم زدن در تراس', 'پشت‌بام در شب'],
+      clips: ['گشت در خانه', 'میا، مهمان', 'ورود از درِ آبی', 'پشت‌بام در شب'],
       play: 'پخش',
       close: 'بستن',
       trust: 'آرفینیتی استودیو برای هتل‌ها، املاک و برندهای مهمان‌نوازی با هوش مصنوعی ویدیو می‌سازد.',
@@ -79,6 +82,7 @@
     '.arf-proof__row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:420px}',
     '.arf-clip{position:relative;display:block;width:100%;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:#141416;border:1px solid var(--line);cursor:pointer;padding:0;transition:border-color .3s,transform .3s}',
     '.arf-clip:hover{border-color:var(--line-2);transform:translateY(-2px)}',
+    '.arf-clip--wide{grid-column:1/-1;aspect-ratio:16/9}',
     '.arf-clip:focus-visible{outline:2px solid var(--orange);outline-offset:2px}',
     '.arf-clip img,.arf-clip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}',
     '.arf-clip video{opacity:0;transition:opacity .6s}',
@@ -101,11 +105,12 @@
     '@media (max-height:640px) and (min-width:1180px){.arf-proof__s{display:none}}',
     /* phones and tablets: a compact strip under the top bar */
     '@media (max-width:1179px){.arf-proof__s{display:none}.arf-proof__row{max-width:340px}}',
-    '@media (max-width:820px){#quiz .q-body{padding-top:clamp(18px,3vh,32px)}.arf-proof{margin-top:12px}.arf-proof__row{max-width:300px}}',
+    '@media (max-width:820px){.arf-clip--wide{display:none}#quiz .q-body{padding-top:clamp(18px,3vh,32px)}.arf-proof{margin-top:12px}.arf-proof__row{max-width:300px}}',
     '[dir=rtl] .arf-clip__cap{text-align:right}',
     /* viewer */
     '.arf-view{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(5,5,6,.9);padding:20px}',
     '.arf-view video{max-width:min(92vw,520px);max-height:86vh;border-radius:14px;background:#000}',
+    '.arf-view video.is-wide{max-width:min(94vw,1100px)}',
     '.arf-view__x{position:absolute;top:calc(14px + env(safe-area-inset-top));inset-inline-end:14px;height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line-2);color:var(--bone);font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:rgba(9,9,10,.6)}',
     '.arf-view__tag{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}',
   ].join('');
@@ -125,7 +130,7 @@
     '<p class="arf-proof__s">' + esc(L.sub) + '</p>' +
     '<div class="arf-proof__row">' + CLIPS.map(function (c, i) {
       var base = '/media/azure/' + c.id;
-      return '<button type="button" class="arf-clip" data-src="' + base + '.mp4' + V + '" aria-label="' + esc(L.play + ': ' + L.clips[i] + ' (' + L.tag + ')') + '">' +
+      return '<button type="button" class="arf-clip' + (c.wide ? ' arf-clip--wide' : '') + '" data-src="' + base + '.mp4' + V + '" aria-label="' + esc(L.play + ': ' + L.clips[i] + ' (' + L.tag + ')') + '">' +
         '<img src="' + base + '.webp" alt="" width="' + c.w + '" height="' + c.h + '" loading="lazy" decoding="async">' +
         '<video muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>' +
         '<span class="arf-clip__tag">' + esc(L.tag) + '</span>' +
@@ -183,7 +188,7 @@
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'true');
     box.setAttribute('aria-label', L.clips[i]);
-    box.innerHTML = '<video controls playsinline autoplay muted loop src="' + btn.getAttribute('data-src') + '" poster="' + btn.querySelector('img').getAttribute('src') + '"></video>' +
+    box.innerHTML = '<video' + (btn.classList.contains('arf-clip--wide') ? ' class="is-wide"' : '') + ' controls playsinline autoplay muted loop src="' + btn.getAttribute('data-src') + '" poster="' + btn.querySelector('img').getAttribute('src') + '"></video>' +
       '<button type="button" class="arf-view__x">' + esc(L.close) + '</button>' +
       '<span class="arf-view__tag">' + esc(L.tag) + ' · The Azure House</span>';
     document.body.appendChild(box);
