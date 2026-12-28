@@ -137,6 +137,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
 dialog{border:0;padding:0;background:transparent;max-width:min(94vw,1100px);max-height:94vh}
 dialog::backdrop{background:rgba(0,0,0,.9)}
+#reels-h{scroll-margin-top:120px}
 .dlg{display:grid;gap:12px;justify-items:center}
 .dlg video{max-height:82vh;width:auto;max-width:100%;border-radius:14px;background:#000}
 .dlg p{text-align:center;color:var(--ink)}
@@ -147,7 +148,7 @@ dialog::backdrop{background:rgba(0,0,0,.9)}
 
 <nav id="nav"><div class="wrap">
   <a class="logo" href="#top"><span>A</span>Arfinity Studio</a>
-  <div class="navl"><a href="#case">Case study</a><a href="#films">Films</a><a href="#services">Services</a><a href="#about">About</a></div>
+  <div class="navl"><a href="#case">Case study</a><a href="#reels-h">Reels</a><a href="#services">Services</a><a href="#about">About</a></div>
   <a class="btn p" href="#contact" style="min-height:44px;padding:0 20px">Contact</a>
 </div></nav>
 
@@ -158,7 +159,7 @@ dialog::backdrop{background:rgba(0,0,0,.9)}
     <p class="kick">Arfinity Studio · AI films for hotels, hospitality and real estate</p>
     <h1>Films that sell the stay before the doors open.</h1>
     <p class="lead">We turn floor plans, renders and half-finished rooms into cinematic films and Reels that feel like a place guests already remember. Directed by a theatre and cinema trained filmmaker, based in Istanbul, working with properties worldwide.</p>
-    <div class="cta"><a class="btn p" href="#case">Watch the case study</a><a class="btn g" href="#films">See all films</a></div>
+    <div class="cta"><a class="btn p" href="#case">Watch the case study</a><a class="btn g" href="#reels-h">See the Reels</a></div>
   </div>
   <p class="cap">The Azure House · rooftop café, golden hour · AI concept</p>
 </header>
@@ -192,24 +193,11 @@ dialog::backdrop{background:rgba(0,0,0,.9)}
   </div>
 
   <div class="rowh">
-    <div><p class="kick" style="margin:0">Reels series</p><h3>Eight Reels before the first brick</h3></div>
+    <div><p class="kick" style="margin:0">Reels series</p><h3 id="reels-h">Eight Reels before the first brick</h3></div>
     <span><button type="button" id="rp" aria-label="Previous Reels">‹</button> <button type="button" id="rn" aria-label="Next Reels">›</button></span>
   </div>
   <div class="reels" id="reels" tabindex="0" aria-label="Reels from The Azure House"></div>
   <p class="more mut">Read the full making-of on <a href="/work/azure-house">arfinity.studio</a>.</p>
-</div></section>
-
-<section class="band" id="films"><div class="wrap">
-  <p class="kick">Hospitality, real estate and architecture</p>
-  <h2>Selected films</h2>
-  <p class="mut" style="margin-top:14px;max-width:40em">Tap a film to watch it with sound. Each one is an original concept made to show what a property or venue could run on its own channels.</p>
-  <div class="grid" id="g1"></div>
-</div></section>
-
-<section class="band range alt"><div class="wrap">
-  <p class="kick">Range</p>
-  <h2>The same eye on wellness and luxury</h2>
-  <div class="grid" id="g2"></div>
 </div></section>
 
 <section class="band" id="services"><div class="wrap">
@@ -220,7 +208,6 @@ dialog::backdrop{background:rgba(0,0,0,.9)}
     <div><h3>Off-plan real estate</h3><p>A sales film per unit type and Reels for each floor plan, without waiting for a show flat.</p></div>
     <div><h3>Reels series</h3><p>A recurring world and guest character that keeps a hotel’s Instagram, TikTok and booking page fresh every week.</p></div>
     <div><h3>Listing motion graphics</h3><p>Voice-synced price, floor area, location and floor plans, built with our own motion graphics engine.</p></div>
-    <div><h3>Venue and F&amp;B launches</h3><p>Opening reels for restaurants, cafés and rooftops: the light, the table, the menu reveal.</p></div>
   </div>
 </div></section>
 
@@ -242,7 +229,7 @@ dialog::backdrop{background:rgba(0,0,0,.9)}
   <div class="about">
     <div class="txt">
       <p>Arfinity Studio is an AI film studio in Istanbul, led by a director trained in theatre and cinema, with a background in painting and music video direction. We frame a hotel corridor the way we would stage a scene: where the light lands, when the guest enters, what the viewer should feel at the cut.</p>
-      <p>We make AI-assisted films and Reels for hospitality and lifestyle brands, and we build our own production tools, including a voice-synced motion graphics engine.</p>
+      <p>We make AI-assisted films and Reels for hotels, real estate and hospitality brands, and we build our own production tools, including a voice-synced motion graphics engine.</p>
     </div>
     <dl>
       <div><dt>Tools</dt><dd>Higgsfield, Runway, ElevenLabs, CapCut, Claude Code</dd></div>
@@ -262,7 +249,6 @@ dialog::backdrop{background:rgba(0,0,0,.9)}
 
 <footer><div class="wrap"><span>© 2026 Arfinity Studio · Istanbul</span><span>Concept films are original AI work; places, people and brand names in them are fictional.</span></div></footer>
 
-<dialog id="dlg"><div class="dlg"><button class="x" id="close" type="button" aria-label="Close">×</button><video id="pv" controls playsinline></video><p id="pt"></p></div></dialog>
 
 <script>
 {
@@ -290,31 +276,6 @@ $("rp").addEventListener("click",()=>r.scrollBy({left:-step()*2,behavior:"smooth
 $("rn").addEventListener("click",()=>r.scrollBy({left:step()*2,behavior:"smooth"}));
 r.addEventListener("keydown",e=>{if(e.key==="ArrowRight")r.scrollBy({left:step()});if(e.key==="ArrowLeft")r.scrollBy({left:-step()});});
 
-const W1=[
- {id:"saffron",t:"Saffron & Salt",d:"Restaurant opening and menu reveal",k:"Concept"},
- {id:"sevde",t:"Sevde Yilmaz Studio",d:"Architecture and interiors film",k:"Concept"}
-];
-const W2=[
- {id:"maysa",t:"Maysa Pilates",d:"Reformer studio promo",k:"Client"},
- {id:"emeraude",t:"Émeraude",d:"Jewellery launch film",k:"Concept"},
- {id:"oudnoir",t:"Oud Noir",d:"Fragrance film",k:"Concept"}
-];
-const play='<svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M2 1.5v15l12-7.5z" fill="#d4ad5f"/></svg>';
-const card=x=>`<button type="button" class="card" data-id="${x.id}" aria-label="Play ${x.t}"><div class="m"><img src="/media/portfolio/${x.id}.jpg" alt="" loading="lazy"><video muted loop playsinline preload="none" data-src="/media/portfolio/${x.id}.mp4"></video><span class="k">${x.k}</span><span class="pl">${play}</span></div><div class="t"><b>${x.t}</b><i>${x.d}</i></div></button>`;
-$("g1").innerHTML=W1.map(card).join("");
-$("g2").innerHTML=W2.map(card).join("");
-const all=[...W1,...W2];
-const prev=(c,on)=>{const v=c.querySelector("video");if(on){if(!v.src)v.src=v.dataset.src;v.play().then(()=>c.classList.add("on")).catch(()=>{});}else{v.pause();c.classList.remove("on");}};
-const dlg=$("dlg"),pv=$("pv"),pt=$("pt");
-for(const g of [$("g1"),$("g2")]){
-  g.addEventListener("mouseover",e=>{const c=e.target.closest(".card");if(c&&!c.contains(e.relatedTarget))prev(c,true);});
-  g.addEventListener("mouseout",e=>{const c=e.target.closest(".card");if(c&&!c.contains(e.relatedTarget))prev(c,false);});
-  g.addEventListener("click",e=>{const c=e.target.closest(".card");if(!c)return;const x=all.find(w=>w.id===c.dataset.id);prev(c,false);pv.src=`/media/portfolio/${x.id}.mp4`;pv.poster=`/media/portfolio/${x.id}.jpg`;pt.textContent=`${x.t} · ${x.d} · ${x.k}`;if(dlg.showModal)dlg.showModal();pv.play().catch(()=>{});});
-}
-const shut=()=>{pv.pause();pv.removeAttribute("src");pv.load();dlg.close();};
-$("close").addEventListener("click",shut);
-dlg.addEventListener("click",e=>{if(e.target===dlg)shut();});
-dlg.addEventListener("cancel",()=>pv.pause());
 }
 </script>
 </body>
