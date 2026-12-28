@@ -105,7 +105,7 @@ nav .btn{min-height:42px;padding:0 20px;font-size:14px}
 .mprog i b{position:absolute;inset:0;background:var(--gold);transform:scaleX(var(--p,0));transform-origin:left}
 .stage{position:relative;height:min(74vh,740px);perspective:1800px;perspective-origin:50% 28%}
 .stack{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
-.layer{position:absolute;left:50%;top:50%;width:min(100%,760px,calc(70vh * 1.333));aspect-ratio:4/3;margin:0;border-radius:14px;overflow:hidden;box-shadow:0 60px 120px rgba(0,0,0,.65);border:1px solid var(--line);background:#111;transform:translate(-50%,-50%);will-change:transform,opacity}
+.layer{position:absolute;left:50%;top:50%;width:min(92%,700px,calc(60vh * 1.333));aspect-ratio:4/3;margin:0;border-radius:14px;overflow:hidden;box-shadow:0 60px 120px rgba(0,0,0,.65);border:1px solid var(--line);background:#111;transform:translate(-50%,-50%);will-change:transform,opacity}
 .layer img,.layer video{width:100%;height:100%;object-fit:cover}
 .layer figcaption{position:absolute;left:14px;top:14px}
 .layer.plan{background:#f2ede4}
@@ -170,7 +170,7 @@ nav .btn{min-height:42px;padding:0 20px;font-size:14px}
 .arrows{display:flex;gap:10px}
 .arrows button{width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--gold2);font-size:22px;cursor:pointer;transition:.3s}
 .arrows button:hover{background:rgba(212,173,95,.12)}
-.rail{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:20px var(--pad) 40px;margin-inline:calc(var(--pad) * -1);scrollbar-width:none;perspective:1200px}
+.rail{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:20px max(var(--pad),calc(50vw - 640px + var(--pad))) 40px;margin-inline:calc(50% - 50vw);scroll-padding-inline:max(var(--pad),calc(50vw - 640px + var(--pad)));scrollbar-width:none;perspective:1200px}
 .rail::-webkit-scrollbar{display:none}
 .reel{flex:none;width:clamp(200px,19vw,260px);margin:0;scroll-snap-align:center;transition:transform .5s var(--ease)}
 .reel .v{position:relative;display:block;width:100%;aspect-ratio:9/16;border-radius:20px;overflow:hidden;border:1px solid var(--line2);background:#000;padding:0;cursor:pointer}
