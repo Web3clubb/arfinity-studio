@@ -6,9 +6,9 @@
   'use strict';
   var V = '';
   // wide: a landscape clip shown full width above the row of vertical Reels.
-  // Mia and the walkthrough wait for her files (web versions from her video session).
+  // Mia and the walkthrough are web versions from her video session (silent, posters made from her poster stills).
   var CLIPS = [
-    { id: 'azure-walkthrough', w: 1280, h: 720, wide: true },
+    { id: 'azure-walkthrough', w: 1280, h: 720, wide: true, tag: 'tag3d' },
     { id: 'mia-hotel-guest', w: 540, h: 960 },
     { id: 'reel-blue-door', w: 540, h: 960 },
     { id: 'reel-rooftop-night', w: 540, h: 960 },
@@ -19,6 +19,7 @@
       title: 'The Azure House',
       sub: 'A guesthouse in old Tbilisi that does not exist. Rooms, Reels and guest moments, all made with AI.',
       tag: 'AI concept',
+      tag3d: '3D concept',
       clips: ['Walkthrough', 'Mia, the guest', 'Blue door arrival', 'Rooftop at night'],
       play: 'Play',
       close: 'Close',
@@ -31,6 +32,7 @@
       title: 'The Azure House',
       sub: 'Eski Tiflis’te aslında var olmayan bir misafirhane. Odalar, Reels ve misafir anları, hepsi yapay zekâ ile.',
       tag: 'AI konsept',
+      tag3d: '3D konsept',
       clips: ['Mekân turu', 'Misafir Mia', 'Mavi kapıda karşılama', 'Gece çatı katı'],
       play: 'Oynat',
       close: 'Kapat',
@@ -43,6 +45,7 @@
       title: 'The Azure House',
       sub: 'یک مهمان‌خانه در تفلیس قدیم که وجود ندارد. اتاق‌ها، ریلزها و لحظه‌های مهمان، همه با هوش مصنوعی.',
       tag: 'کانسپت AI',
+      tag3d: 'کانسپت سه‌بعدی',
       clips: ['گشت در خانه', 'میا، مهمان', 'ورود از درِ آبی', 'پشت‌بام در شب'],
       play: 'پخش',
       close: 'بستن',
@@ -105,7 +108,10 @@
     '@media (max-height:640px) and (min-width:1180px){.arf-proof__s{display:none}}',
     /* phones and tablets: a compact strip under the top bar */
     '@media (max-width:1179px){.arf-proof__s{display:none}.arf-proof__row{max-width:340px}}',
-    '@media (max-width:820px){.arf-clip--wide{display:none}#quiz .q-body{padding-top:clamp(18px,3vh,32px)}.arf-proof{margin-top:12px}.arf-proof__row{max-width:300px}}',
+    '@media (max-width:820px){#quiz .q-body{padding-top:clamp(18px,3vh,32px)}.arf-proof{margin-top:12px}'+
+      '.arf-proof__row{display:flex;gap:8px;max-width:none;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:calc(var(--pad) * -1);padding-inline:var(--pad)}'+
+      '.arf-proof__row::-webkit-scrollbar{display:none}'+
+      '.arf-clip{flex:none;height:min(24vh,176px);width:auto;scroll-snap-align:start}}',
     '[dir=rtl] .arf-clip__cap{text-align:right}',
     /* viewer */
     '.arf-view{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(5,5,6,.9);padding:20px}',
@@ -130,10 +136,11 @@
     '<p class="arf-proof__s">' + esc(L.sub) + '</p>' +
     '<div class="arf-proof__row">' + CLIPS.map(function (c, i) {
       var base = '/media/azure/' + c.id;
-      return '<button type="button" class="arf-clip' + (c.wide ? ' arf-clip--wide' : '') + '" data-src="' + base + '.mp4' + V + '" aria-label="' + esc(L.play + ': ' + L.clips[i] + ' (' + L.tag + ')') + '">' +
+      var tag = L[c.tag || 'tag'];
+      return '<button type="button" class="arf-clip' + (c.wide ? ' arf-clip--wide' : '') + '" data-src="' + base + '.mp4' + V + '" aria-label="' + esc(L.play + ': ' + L.clips[i] + ' (' + tag + ')') + '">' +
         '<img src="' + base + '.webp" alt="" width="' + c.w + '" height="' + c.h + '" loading="lazy" decoding="async">' +
         '<video muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>' +
-        '<span class="arf-clip__tag">' + esc(L.tag) + '</span>' +
+        '<span class="arf-clip__tag">' + esc(tag) + '</span>' +
         '<span class="arf-clip__cap">' + PLAY + '<span>' + esc(L.clips[i]) + '</span></span></button>';
     }).join('') + '</div>';
   top.insertAdjacentElement('afterend', proof);
@@ -190,7 +197,7 @@
     box.setAttribute('aria-label', L.clips[i]);
     box.innerHTML = '<video' + (btn.classList.contains('arf-clip--wide') ? ' class="is-wide"' : '') + ' controls playsinline autoplay muted loop src="' + btn.getAttribute('data-src') + '" poster="' + btn.querySelector('img').getAttribute('src') + '"></video>' +
       '<button type="button" class="arf-view__x">' + esc(L.close) + '</button>' +
-      '<span class="arf-view__tag">' + esc(L.tag) + ' · The Azure House</span>';
+      '<span class="arf-view__tag">' + esc(btn.querySelector('.arf-clip__tag').textContent) + ' · The Azure House</span>';
     document.body.appendChild(box);
     clips.forEach(stop);
     var x = box.querySelector('.arf-view__x');
