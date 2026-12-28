@@ -17,7 +17,7 @@
     en: {
       kicker: 'Recent work',
       title: 'The Azure House',
-      sub: 'A guesthouse in old Tbilisi that does not exist. Rooms, Reels and guest moments, all made with AI.',
+      sub: 'A guesthouse in old Tbilisi that does not exist. A 3D walkthrough, Reels and guest moments, made with 3D and AI.',
       tag: 'AI concept',
       tag3d: '3D concept',
       clips: ['Walkthrough', 'Mia, the guest', 'Blue door arrival', 'Rooftop at night'],
@@ -30,7 +30,7 @@
     tr: {
       kicker: 'Son çalışma',
       title: 'The Azure House',
-      sub: 'Eski Tiflis’te aslında var olmayan bir misafirhane. Odalar, Reels ve misafir anları, hepsi yapay zekâ ile.',
+      sub: 'Eski Tiflis’te aslında var olmayan bir misafirhane. 3D mekân turu, Reels ve misafir anları; 3D ve yapay zekâ ile.',
       tag: 'AI konsept',
       tag3d: '3D konsept',
       clips: ['Mekân turu', 'Misafir Mia', 'Mavi kapıda karşılama', 'Gece çatı katı'],
@@ -43,7 +43,7 @@
     fa: {
       kicker: 'نمونه‌کار',
       title: 'The Azure House',
-      sub: 'یک مهمان‌خانه در تفلیس قدیم که وجود ندارد. اتاق‌ها، ریلزها و لحظه‌های مهمان، همه با هوش مصنوعی.',
+      sub: 'یک مهمان‌خانه در تفلیس قدیم که وجود ندارد. گشت سه‌بعدی، ریلزها و لحظه‌های مهمان، ساخته‌شده با سه‌بعدی و هوش مصنوعی.',
       tag: 'کانسپت AI',
       tag3d: 'کانسپت سه‌بعدی',
       clips: ['گشت در خانه', 'میا، مهمان', 'ورود از درِ آبی', 'پشت‌بام در شب'],
